@@ -1661,10 +1661,57 @@ table.lt td.actions button {
   font-size: 12.5px;
   flex-wrap: wrap;
 }
+.wt-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.wt-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid #0b4db3;
+  border-radius: var(--radius-md);
+}
+.wt-card.mo { border-left-color: var(--gold-500); }
+.wt-card.all { border-left-color: var(--emerald-600); }
+.wt-card small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+  margin-bottom: 2px;
+}
+.wt-card strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0b4db3;
+  font-variant-numeric: tabular-nums;
+}
+.wt-card.mo strong { color: var(--gold-600); }
+.wt-card.all strong { color: var(--emerald-700); }
+.wt-card .wt-cnt {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: right;
+  white-space: nowrap;
+}
 
 </style>
 <style id="print-style">
 #sh td[data-c="A21"]{font:bold 10pt "Times New Roman"!important}
+#sh td[data-c="E7"],#sh td[data-c="G7"]{color:#0b4db3!important;background:#e8f1ff!important;font-weight:700!important}
+#sh td[data-c="G7"]{font-size:12.5pt!important;border-bottom:2px solid #0b4db3!important}
+#sh td[data-c="E8"],#sh td[data-c="G8"]{color:#b42318!important;background:#fef0ee!important;font-weight:700!important}
+#sh td[data-c="G8"]{font-size:11.5pt!important;border-bottom:2px solid #b42318!important}
 #pg{display:none;width:210mm;min-height:296mm;box-sizing:border-box;padding:.75in .2in .75in 1.02in;background:#fff;color:#000}
 #sh{position:relative;width:617px}
 #sh table{border-collapse:collapse;table-layout:fixed;width:617px;background:#fff;font-family:"Times New Roman",serif}
@@ -1811,6 +1858,7 @@ table.lt td.actions button {
         </div>
       </div>
       <div class="kpi-grid" id="dash-kpis"></div>
+      <div class="wt-strip" id="dash-xrf-wt-bar"></div>
       <div class="grid-2" style="margin-bottom:18px">
         <div class="card">
           <div class="card-head">
@@ -1983,6 +2031,7 @@ table.lt td.actions button {
         </div>
       </div>
 
+      <div class="kpi-grid" id="saved-kpis" style="margin-bottom:16px"></div>
       <div class="card">
         <div class="toolbar">
           <input id="q" type="search" class="grow" placeholder="Search report no, client, place, metal or 25-Dec-26">
@@ -2046,8 +2095,8 @@ table.lt td.actions button {
           <div class="grid-form-auto">
             <label class="fld">Date<input type="date" id="hd"></label>
             <label class="fld">Customer Name<input id="hn" list="ln" placeholder="Customer name" autocomplete="off"></label>
-            <label class="fld">Hallmark Mark<input id="hh" list="lh" placeholder="Mark / Stamp"></label>
-            <label class="fld">Purity
+            <label class="fld" id="hh-wrap">Hallmark Mark<input id="hh" list="lh" placeholder="Mark / Stamp"></label>
+            <label class="fld" id="hp-wrap">Purity
               <select id="hp">
                 <option>22K</option>
                 <option>18K</option>
@@ -2060,8 +2109,8 @@ table.lt td.actions button {
               </select>
             </label>
             <label class="fld">Article<input id="ha" list="la" placeholder="e.g. CHAIN, COIN"></label>
-            <label class="fld">Pieces<input id="hq" type="number" min="1" step="1"></label>
-            <label class="fld">Rate per Pc (Rs)<input id="hr" type="number" min="0" step="0.5"></label>
+            <label class="fld"><span id="hq-lbl">Pieces</span><input id="hq" type="number" min="1" step="1"></label>
+            <label class="fld"><span id="hr-lbl">Rate per Pc (Rs)</span><input id="hr" type="number" min="0" step="0.5"></label>
           </div>
 
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
@@ -3236,7 +3285,7 @@ const SBAH_XLSX = (() => {
     { key: 'MBS', label: 'MBS', sub: 'MBS jewellery hallmarking register', code: 'MBS', color: '#9f7520' },
     { key: 'MBS DIES COIN', label: 'MBS Dies Coin', sub: 'MBS dies coin register', code: 'MDC', color: '#2f3f7d' },
     { key: 'MBS DIES JEWELLERY', label: 'MBS Dies Jewellery', sub: 'Chains, bangles & jewellery dies', code: 'MDJ', color: '#7c3a5e' },
-    { key: 'XRF', label: 'XRF Counter', sub: 'Walk-in XRF counter register', code: 'XRF', color: '#0f6e43' }
+    { key: 'XRF', label: 'XRF Test', sub: 'Customer name, article, quantity & price', code: 'XRF', color: '#0f6e43' }
   ];
 
   // ====== Utilities ======
@@ -3636,6 +3685,15 @@ const SBAH_XLSX = (() => {
     while (used.has(n)) n++;
     return n;
   }
+  const parseWeight = r => {
+    const raw = String((r && typeof r === 'object' ? r.w : r) ?? '').trim();
+    if (!raw) return 0;
+    const m = raw.match(/(\d+(?:\.\d+)?)/);
+    return m ? (parseFloat(m[1]) || 0) : 0;
+  };
+  const sumXrfWeight = list => Math.round((Array.isArray(list) ? list : []).reduce((s, r) => s + parseWeight(r), 0) * 1000) / 1000;
+  const fmtWt = g => (Number(g) || 0).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' g';
+
   const xrfPurity = r => {
     const i = String(r.m || '').startsWith('SILVER') ? 1 : 0;
     const v = (num(r.a[i]) + num(r.b[i])) / 20;
@@ -4311,7 +4369,7 @@ const SBAH_XLSX = (() => {
     });
     rows.push([
       cx(`TOTAL (${list.length} reports)`, S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT),
-      cx(`Paid: ${rs(sumPaid)} | Unpaid: ${rs(sumDue)}`, S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT),
+      cx(`Paid: ${rs(sumPaid)} | Unpaid: ${rs(sumDue)}`, S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx(fmtWt(sumXrfWeight(list)), S.TOT_TEXT),
       cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT),
       cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT),
       cn(sumPaid + sumDue + sumFree, S.TOT_CURR), cx(`Non-Pay: ${rs(sumFree)}`, S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT)
@@ -4327,11 +4385,17 @@ const SBAH_XLSX = (() => {
     };
   }
 
-  function makeHmSheet(name, subtitle, list) {
-    const cols = [6, 19, 12, 20, 14, 10, 16, 8, 10, 12, 16, 10, 14, 22];
-    const head = ['Sl', 'Register', 'Date', 'Customer Name', 'Hallmark Mark', 'Purity', 'Article', 'Pcs', 'Rate (Rs)', 'Amount (Rs)', 'Payment Status', 'Mode', 'Entered By', 'Non-Pay Note / Flag'];
+  function makeHmSheet(name, subtitle, list, opts = {}) {
+    const simple = !!opts.simple;
+    const cols = simple
+      ? [6, 16, 12, 22, 18, 8, 11, 13, 16, 10, 14, 22]
+      : [6, 19, 12, 20, 14, 10, 16, 8, 10, 12, 16, 10, 14, 22];
+    const head = simple
+      ? ['Sl', 'Register', 'Date', 'Customer Name', 'Article', 'Qty', 'Price (Rs)', 'Total (Rs)', 'Payment Status', 'Mode', 'Entered By', 'Non-Pay Note / Flag']
+      : ['Sl', 'Register', 'Date', 'Customer Name', 'Hallmark Mark', 'Purity', 'Article', 'Pcs', 'Rate (Rs)', 'Amount (Rs)', 'Payment Status', 'Mode', 'Entered By', 'Non-Pay Note / Flag'];
+    const numIdx = simple ? [5, 6, 7] : [7, 8, 9];
     const t = makeTitleRows(name, subtitle, cols.length);
-    const rows = [...t.rows, head.map((h, i) => cx(h, [7, 8, 9].includes(i) ? S.HEADER_NUM : S.HEADER))];
+    const rows = [...t.rows, head.map((h, i) => cx(h, numIdx.includes(i) ? S.HEADER_NUM : S.HEADER))];
 
     let sumPcs = 0, sumPaid = 0, sumDue = 0, sumFree = 0;
     list.forEach((x, idx) => {
@@ -4345,7 +4409,20 @@ const SBAH_XLSX = (() => {
       const stLabel = st === 'free' ? (isFree(x.n) ? 'Non-Pay (Permanent)' : 'Non-Payment') : st === 'paid' ? 'Paid' : 'Unpaid';
       const stStyle = st === 'free' ? S.FREE : st === 'paid' ? S.PAID : S.UNPAID;
       const amtStyle = st === 'free' ? S.FREE_CURR : st === 'paid' ? S.PAID_CURR : S.UNPAID_CURR;
-      rows.push([
+      rows.push(simple ? [
+        ci(idx + 1, z ? S.ZEBRA_INT : S.INT),
+        cx(regMeta(x.g).label, z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(dmy(x.d), z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(x.n || '', z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(x.a || '', z ? S.ZEBRA_TEXT : S.TEXT),
+        ci(x.q, z ? S.ZEBRA_INT : S.INT),
+        cn(x.r, z ? S.ZEBRA_CURR : S.CURR),
+        cn(a, amtStyle),
+        cx(stLabel, stStyle),
+        cx(st === 'paid' ? (x.pm || 'Cash') : '', z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(x.by || '', z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(st === 'free' ? (x.npNote || (isFree(x.n) ? 'Permanent Non-Payment' : 'One-time Non-Payment')) : '', z ? S.ZEBRA_TEXT : S.TEXT)
+      ] : [
         ci(idx + 1, z ? S.ZEBRA_INT : S.INT),
         cx(regMeta(x.g).label, z ? S.ZEBRA_TEXT : S.TEXT),
         cx(dmy(x.d), z ? S.ZEBRA_TEXT : S.TEXT),
@@ -4362,7 +4439,12 @@ const SBAH_XLSX = (() => {
         cx(st === 'free' ? (x.npNote || (isFree(x.n) ? 'Permanent Non-Payment' : 'One-time Non-Payment')) : '', z ? S.ZEBRA_TEXT : S.TEXT)
       ]);
     });
-    rows.push([
+    rows.push(simple ? [
+      cx('', S.TOT_TEXT), cx(`TOTAL (${list.length} entries)`, S.TOT_TEXT), cx('', S.TOT_TEXT),
+      cx(`Paid: ${rs(sumPaid)} | Unpaid: ${rs(sumDue)}`, S.TOT_TEXT), cx('', S.TOT_TEXT),
+      ci(sumPcs, S.TOT_INT), cx('', S.TOT_TEXT), cn(sumPaid + sumDue + sumFree, S.TOT_CURR),
+      cx(`Non-Pay: ${rs(sumFree)}`, S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT)
+    ] : [
       cx('', S.TOT_TEXT), cx(`TOTAL (${list.length} entries)`, S.TOT_TEXT), cx('', S.TOT_TEXT),
       cx(`Paid: ${rs(sumPaid)} | Unpaid: ${rs(sumDue)}`, S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT), cx('', S.TOT_TEXT),
       ci(sumPcs, S.TOT_INT), cx('', S.TOT_TEXT), cn(sumPaid + sumDue + sumFree, S.TOT_CURR),
@@ -4662,13 +4744,32 @@ const SBAH_XLSX = (() => {
     const allDueCnt = allX.filter(xrfDue).length + HM.rows.filter(hmDue).length;
     const allDueAmt = round2(allX.filter(xrfDue).reduce((s, r) => s + xrfFee(r), 0) + HM.rows.filter(hmDue).reduce((s, x) => s + hmAmt(x), 0));
 
+    const todayXrfWt = sumXrfWeight(xToday);
+    const moXrfWt = sumXrfWeight(xMo);
+    const allXrfWt = sumXrfWeight(allX);
+
     makeKpis('dash-kpis', [
-      ["Today's Received", rs(tc.combinedPaid), `${xToday.length} XRF · ${hToday.length} HM entries`, 'green'],
+      ["Today's Received", rs(tc.combinedPaid), `${xToday.length} XRF (${fmtWt(todayXrfWt)}) · ${hToday.length} HM`, 'green'],
       [`${monthLabel(mo)} Received`, rs(mc.combinedPaid), `XRF ${rs(mc.xrfStat.paid)} + HM ${rs(mc.hmTotal.paid)}`, 'gold'],
       ['Total Pending Dues', rs(allDueAmt), `${allDueCnt} unpaid record(s)`, allDueAmt > 0 ? 'red' : ''],
       ['Non-Payment (This Month)', rs(mc.combinedFree), `${HM.free.length} permanent free customer(s)`, 'indigo'],
       ['Net Cash (This Month)', rs(mc.netCash), `After ${rs(mc.expSum)} expenses`, '']
     ]);
+
+    $('dash-xrf-wt-bar').replaceChildren(
+      el('div', { class: 'wt-card' },
+        el('div', {}, el('small', { text: "Today's XRF Weight" }), el('strong', { text: fmtWt(todayXrfWt) })),
+        el('div', { class: 'wt-cnt', text: `${xToday.length} checked today` })
+      ),
+      el('div', { class: 'wt-card mo' },
+        el('div', {}, el('small', { text: `${monthLabel(mo)} XRF Weight` }), el('strong', { text: fmtWt(moXrfWt) })),
+        el('div', { class: 'wt-cnt', text: `${xMo.length} checked this month` })
+      ),
+      el('div', { class: 'wt-card all' },
+        el('div', {}, el('small', { text: 'Total XRF Weight (All)' }), el('strong', { text: fmtWt(allXrfWt) })),
+        el('div', { class: 'wt-cnt', text: `${allX.length} total report(s)` })
+      )
+    );
 
     $('dash-chart-title').textContent = `Daily Revenue Trend — ${monthLabel(mo)}`;
     const daysSet = new Set([...xMo.map(xrfDay), ...hMo.map(x => x.d)]);
@@ -5090,8 +5191,25 @@ const SBAH_XLSX = (() => {
 
   function renderSaved() {
     const full = getFilteredSaved();
+    const allX = allXrf();
+    const today = iso(new Date());
+    const mo = today.slice(0, 7);
+    const todayX = allX.filter(r => xrfDay(r) === today);
+    const moX = allX.filter(r => xrfDay(r).startsWith(mo));
+    const filtWt = sumXrfWeight(full);
+    const todayWt = sumXrfWeight(todayX);
+    const moWt = sumXrfWeight(moX);
+    const allWt = sumXrfWeight(allX);
+
+    makeKpis('saved-kpis', [
+      ["Today's Weight", fmtWt(todayWt), `${todayX.length} XRF checked today`, 'green'],
+      ['Filtered Total Weight', fmtWt(filtWt), `${full.length} matching report(s)`, 'gold'],
+      [`${monthLabel(mo)} Weight`, fmtWt(moWt), `${moX.length} checked this month`, 'indigo'],
+      ['Total Weight (All)', fmtWt(allWt), `${allX.length} total report(s)`, '']
+    ]);
+
     const slice = full.slice(0, savedLimit);
-    $('saved-meta').textContent = `Showing ${slice.length} of ${full.length} matching XRF report(s)`;
+    $('saved-meta').textContent = `Showing ${slice.length} of ${full.length} matching XRF report(s) · Total Weight: ${fmtWt(filtWt)}`;
     $('saved-more').hidden = full.length <= savedLimit;
 
     buildTable('list',
@@ -5168,7 +5286,7 @@ const SBAH_XLSX = (() => {
           )
         ),
         el('div', { class: 'hm-cat-metrics' },
-          el('div', {}, el('span', { text: 'Pieces' }), el('strong', { text: pcs.toLocaleString('en-IN') })),
+          el('div', {}, el('span', { text: rg.key === 'XRF' ? 'Qty' : 'Pieces' }), el('strong', { text: pcs.toLocaleString('en-IN') })),
           el('div', {}, el('span', { text: 'Received' }), el('strong', { style: 'color:var(--emerald-600)', text: rs(paid) })),
           el('div', {}, el('span', { text: due > 0 ? 'Unpaid' : 'Non-Pay' }), el('strong', { style: due > 0 ? 'color:var(--red-700)' : 'color:var(--indigo-700)', text: rs(due > 0 ? due : free) }))
         ),
@@ -5219,16 +5337,29 @@ const SBAH_XLSX = (() => {
     }
   }
 
+  const isXrfTestReg = () => activeHmReg === 'XRF';
+
+  function syncHmFieldLayout() {
+    const simple = isXrfTestReg();
+    if ($('hh-wrap')) $('hh-wrap').hidden = simple;
+    if ($('hp-wrap')) $('hp-wrap').hidden = simple;
+    if ($('hq-lbl')) $('hq-lbl').textContent = simple ? 'Quantity' : 'Pieces';
+    if ($('hr-lbl')) $('hr-lbl').textContent = simple ? 'Price (Rs)' : 'Rate per Pc (Rs)';
+  }
+
   function hfill(x) {
     hid = x ? x.id : null;
+    syncHmFieldLayout();
+    const simple = isXrfTestReg();
     $('hm-form-title').textContent = x ? `Edit Entry — ${regMeta(activeHmReg).label}` : `Add Entry — ${regMeta(activeHmReg).label}`;
     $('hadd').textContent = x ? 'Update Entry' : 'Add Entry';
     if (x) {
       $('hd').value = x.d;
-      if (![...$('hp').options].some(o => o.value === x.p)) $('hp').add(new Option(x.p));
+      if (!simple && x.p && ![...$('hp').options].some(o => o.value === x.p)) $('hp').add(new Option(x.p));
     }
     for (const [i, k] of [['hn', 'n'], ['hh', 'h'], ['hp', 'p'], ['ha', 'a'], ['hq', 'q'], ['hr', 'r']]) {
-      $(i).value = x ? x[k] : (i === 'hp' ? '22K' : '');
+      if (simple && (i === 'hh' || i === 'hp')) $(i).value = '';
+      else $(i).value = x ? x[k] : (i === 'hp' ? '22K' : '');
     }
     $('hm-np-note').value = x?.npNote || '';
     if (x) {
@@ -5247,6 +5378,8 @@ const SBAH_XLSX = (() => {
     $('hm-ws-view').hidden = false;
 
     const meta = regMeta(activeHmReg);
+    const simple = isXrfTestReg();
+    syncHmFieldLayout();
     $('hm-ws-title').textContent = meta.label;
     $('hm-ws-code').textContent = meta.key;
     $('hm-cus-title').textContent = `Customer Summary (${meta.label} Only)`;
@@ -5288,14 +5421,16 @@ const SBAH_XLSX = (() => {
 
     makeKpis('hsum', [
       ['Entries', L.length, meta.label + ' only', ''],
-      ['Total Pieces', T.q.toLocaleString('en-IN'), 'Filtered view', 'gold'],
+      [simple ? 'Total Qty' : 'Total Pieces', T.q.toLocaleString('en-IN'), 'Filtered view', 'gold'],
       ['Received (Paid)', rs(T.paid), '', 'green'],
       ['Unpaid (Due)', rs(T.due), '', T.due > 0 ? 'red' : ''],
       ['Non-Payment', rs(T.free), 'Excluded from revenue', 'indigo']
     ]);
 
     buildTable('hrows',
-      ['Sl', 'Date', 'Customer', 'Hallmark', 'Purity', 'Article', { label: 'Pcs', cls: 'num' }, { label: 'Rate', cls: 'num' }, { label: 'Amount', cls: 'num' }, 'Status', 'Actions'],
+      simple
+        ? ['Sl', 'Date', 'Customer', 'Article', { label: 'Qty', cls: 'num' }, { label: 'Price', cls: 'num' }, { label: 'Total', cls: 'num' }, 'Status', 'Actions']
+        : ['Sl', 'Date', 'Customer', 'Hallmark', 'Purity', 'Article', { label: 'Pcs', cls: 'num' }, { label: 'Rate', cls: 'num' }, { label: 'Amount', cls: 'num' }, 'Status', 'Actions'],
       L.map((x, idx) => {
         const st = hmStatus(x);
         const acts = el('div', { style: 'display:flex;gap:3px;flex-wrap:wrap' },
@@ -5304,7 +5439,17 @@ const SBAH_XLSX = (() => {
           el('button', { type: 'button', text: 'Edit', onclick: () => { hfill(x); $('hm-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }),
           el('button', { type: 'button', class: 'danger', text: 'Delete', onclick: () => delHm(x) })
         );
-        return [
+        return simple ? [
+          idx + 1,
+          dmy(x.d),
+          el('strong', { text: x.n }),
+          x.a || '-',
+          x.q,
+          x.r,
+          rs(hmAmt(x)),
+          statusBadge(st, '', isFree(x.n)),
+          { node: acts, cls: 'actions' }
+        ] : [
           idx + 1,
           dmy(x.d),
           el('strong', { text: x.n }),
@@ -5339,7 +5484,7 @@ const SBAH_XLSX = (() => {
     });
     const cRows = [...cm.values()].sort((a, b) => (b.paid + b.due + b.free) - (a.paid + a.due + a.free));
     buildTable('hcus',
-      ['Customer', 'Flag', { label: 'Entries', cls: 'num' }, { label: 'Pieces', cls: 'num' }, { label: 'Received', cls: 'num' }, { label: 'Unpaid', cls: 'num' }, { label: 'Non-Payment', cls: 'num' }],
+      ['Customer', 'Flag', { label: 'Entries', cls: 'num' }, { label: simple ? 'Qty' : 'Pieces', cls: 'num' }, { label: 'Received', cls: 'num' }, { label: 'Unpaid', cls: 'num' }, { label: 'Non-Payment', cls: 'num' }],
       cRows.map(s => [
         el('strong', { text: s.n }),
         isFree(s.n) ? el('span', { class: 'badge free', text: 'Perm Non-Pay' }) : '-',
@@ -5449,13 +5594,14 @@ const SBAH_XLSX = (() => {
     const finalPs = isFree(n) ? 'free' : hmPayState.ps;
     const nextId = Math.max(Date.now(), ...HM.rows.map(x => Number(x.id) || 0) + 1);
     const old = HM.rows.find(y => y.id === hid);
+    const simple = isXrfTestReg();
     const x = {
       id: hid || nextId,
       g: activeHmReg,
       d: $('hd').value,
       n,
-      h: up($('hh').value),
-      p: $('hp').value,
+      h: simple ? '' : up($('hh').value),
+      p: simple ? '' : $('hp').value,
       a: up($('ha').value),
       q,
       r,
@@ -5476,7 +5622,7 @@ const SBAH_XLSX = (() => {
       ['hh', 'ha', 'hq', 'hm-np-note'].forEach(i => $(i).value = '');
       hmPayState.ps = isFree(n) ? 'free' : 'paid';
       syncHmPaymentUI();
-      $('hh').focus();
+      (simple ? $('ha') : $('hh')).focus();
       toast(`Added to ${regMeta(activeHmReg).label}`, 'ok');
     }
     updateSidebarStatus();
@@ -5498,7 +5644,7 @@ const SBAH_XLSX = (() => {
     const mo = ($('hd').value || iso(new Date())).slice(0, 7);
     const list = HM.rows.filter(x => up(x.g) === activeHmReg && ($('hv').value === 'a' || x.d.startsWith(mo)));
     const fn = `SriBalaji_${activeHmReg.replace(/\s+/g, '_')}_${mo}.xlsx`;
-    SBAH_XLSX.download(fn, [makeHmSheet(meta.label, `${meta.label} Register Report (${list.length} entries)`, list)]);
+    SBAH_XLSX.download(fn, [makeHmSheet(meta.label, `${meta.label} Register Report (${list.length} entries)`, list, { simple: activeHmReg === 'XRF' })]);
     addLog('export', mo, activeHmReg, `Downloaded ${fn}`);
     toast(`Downloaded ${fn}`, 'ok');
   };
@@ -5533,7 +5679,7 @@ const SBAH_XLSX = (() => {
       ['Combined Received', rs(c.combinedPaid), `XRF ${rs(c.xrfStat.paid)} + HM ${rs(c.hmTotal.paid)}`, 'green'],
       ['Combined Unpaid', rs(c.combinedDue), `XRF ${rs(c.xrfStat.due)} + HM ${rs(c.hmTotal.due)}`, c.combinedDue > 0 ? 'red' : ''],
       ['Combined Non-Pay', rs(c.combinedFree), `XRF ${rs(c.xrfStat.free)} + HM ${rs(c.hmTotal.free)}`, 'indigo'],
-      ['Activity', `${xList.length} + ${hList.length}`, `${c.customers} customer(s) · ${c.hmTotal.pcs} HM pcs`, 'gold'],
+      ['Activity', `${xList.length} + ${hList.length}`, `${fmtWt(sumXrfWeight(xList))} XRF · ${c.hmTotal.pcs} HM pcs`, 'gold'],
       ['Net Cash (Date)', rs(c.netCash), `Exp ${rs(c.expSum)} · Adv ${rs(c.advGiven - c.advRet)}`, '']
     ]);
 
@@ -5570,7 +5716,7 @@ const SBAH_XLSX = (() => {
       { emptyTitle: 'No XRF reports on this date' }
     );
 
-    $('d-xrf-count').textContent = xList.length + ' reports';
+    $('d-xrf-count').textContent = `${xList.length} reports · ${fmtWt(sumXrfWeight(xList))}`;
     buildTable('dlist', ['Report No', 'Client', 'Metal', 'Weight', 'By', 'Payment', ''],
       xList.map(r => {
         const st = xrfStatus(r);
@@ -5625,7 +5771,7 @@ const SBAH_XLSX = (() => {
       ['Combined Received', rs(c.combinedPaid), `XRF ${rs(c.xrfStat.paid)} + HM ${rs(c.hmTotal.paid)}`, 'green'],
       ['Combined Unpaid', rs(c.combinedDue), `XRF ${rs(c.xrfStat.due)} + HM ${rs(c.hmTotal.due)}`, c.combinedDue > 0 ? 'red' : ''],
       ['Combined Non-Pay', rs(c.combinedFree), `Excluded from dues & sales`, 'indigo'],
-      ['Total Volume', `${xList.length} XRF`, `${c.hmTotal.pcs.toLocaleString('en-IN')} HM pcs`, 'gold'],
+      ['Total Volume', `${xList.length} XRF`, `${fmtWt(sumXrfWeight(xList))} · ${c.hmTotal.pcs.toLocaleString('en-IN')} HM pcs`, 'gold'],
       ['Net Cash (Month)', rs(c.netCash), `Exp ${rs(c.expSum)}`, '']
     ]);
 
