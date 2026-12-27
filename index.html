@@ -3227,7 +3227,8 @@ const SBAH_XLSX = (() => {
     EXP: 'sbah_exp',
     HM: 'sbah_hm',
     SEC: 'sbah_sec',
-    CFG: 'sbah_cfg'
+    CFG: 'sbah_cfg',
+    SESSION: 'sbah_session'
   };
 
   const DEFAULT_REGS = [
@@ -3688,6 +3689,44 @@ const SBAH_XLSX = (() => {
     else sel.value = 'admin';
   }
 
+  let lastSessTouchAt = 0;
+  function persistSession(id, role, name) {
+    try {
+      const now = Date.now();
+      lastSessTouchAt = now;
+      localStorage.setItem(KEYS.SESSION, JSON.stringify({
+        id: id || 'admin',
+        role: role || 'Admin',
+        name: up(name || SEC.adminName || 'ADMIN'),
+        unlocked: true,
+        lastActiveAt: now
+      }));
+    } catch (e) {}
+  }
+  function clearSavedSession() {
+    try { localStorage.removeItem(KEYS.SESSION); } catch (e) {}
+  }
+  function loadSavedSession() {
+    try {
+      const raw = localStorage.getItem(KEYS.SESSION);
+      if (!raw) return null;
+      const s = SBAH_SEC.safeJsonParse(raw);
+      if (!s || s.unlocked !== true) return null;
+      const mins = Number(SEC.autoLockMin) || 0;
+      if (mins > 0 && s.lastActiveAt && (Date.now() - Number(s.lastActiveAt) > mins * 60 * 1000)) {
+        clearSavedSession();
+        return null;
+      }
+      if (s.id === 'admin') {
+        if (!SEC.admin) return null;
+        return { id: 'admin', role: 'Admin', name: up(SEC.adminName || 'ADMIN') };
+      }
+      const staff = activeStaffUsers().find(u => u.id === s.id);
+      if (!staff) return null;
+      return { id: staff.id, role: 'Staff', name: up(staff.name) };
+    } catch (e) { return null; }
+  }
+
   function lockApp(reason = 'Locked') {
     if (!SEC.enabled || !SEC.admin) {
       show('settings');
@@ -3695,6 +3734,7 @@ const SBAH_XLSX = (() => {
       return;
     }
     unlocked = false;
+    clearSavedSession();
     populateLockUsers();
     $('lock-pin').value = '';
     $('lock-err').textContent = '';
@@ -3775,6 +3815,7 @@ const SBAH_XLSX = (() => {
     sessionRole = matched.role;
     sessionUser = matched.name;
     unlocked = true;
+    persistSession(matched.id, matched.role, matched.name);
     $('lock-screen').hidden = true;
     $('lock-pin').value = '';
     addLog('sec', '-', matched.name, `Unlocked as ${matched.name} (${matched.role})`);
@@ -3823,6 +3864,7 @@ const SBAH_XLSX = (() => {
     sessionRole = 'Admin';
     sessionUser = up(SEC.adminName || 'ADMIN');
     unlocked = true;
+    persistSession('admin', 'Admin', sessionUser);
     $('lock-screen').hidden = true;
     if (!edit) $('by').value = currentUserName();
     addLog('sec', '-', sessionUser, 'Admin PIN reset using Recovery Key');
@@ -3834,6 +3876,9 @@ const SBAH_XLSX = (() => {
   function resetIdleTimer() {
     clearTimeout(idleTimer);
     if (!SEC.enabled || !SEC.admin || !unlocked) return;
+    if (Date.now() - lastSessTouchAt > 30000) {
+      persistSession(lastLockUserId, sessionRole, sessionUser);
+    }
     const mins = Number(SEC.autoLockMin) || 0;
     if (mins > 0) {
       idleTimer = setTimeout(() => lockApp('idle'), mins * 60 * 1000);
@@ -5999,6 +6044,7 @@ const SBAH_XLSX = (() => {
     sessionRole = 'Admin';
     sessionUser = newName;
     lastLockUserId = 'admin';
+    persistSession('admin', 'Admin', newName);
     let newRecKey = null;
     if (!SEC.recovery) {
       newRecKey = SBAH_SEC.generateRecoveryKey();
@@ -6106,7 +6152,7 @@ const SBAH_XLSX = (() => {
     }
     const oldName = u.name;
     u.name = clean;
-    if (sessionRole === 'Staff' && up(sessionUser) === up(oldName)) sessionUser = clean;
+    if (sessionRole === 'Staff' && up(sessionUser) === up(oldName)) { sessionUser = clean; persistSession(u.id, 'Staff', clean); }
     saveSec();
     addLog('sec', '-', clean, `Renamed Staff user ${oldName} → ${clean}`);
     updateSidebarStatus();
@@ -6216,6 +6262,7 @@ const SBAH_XLSX = (() => {
     SEC.admin = null;
     SEC.staff = null;
     SEC.recovery = null;
+    clearSavedSession();
     saveSec();
     sessionRole = 'Admin';
     sessionUser = up(SEC.adminName || 'ADMIN');
@@ -6519,7 +6566,20 @@ const SBAH_XLSX = (() => {
   };
 
   if (SEC.enabled && SEC.admin) {
-    lockApp('manual');
+    const savedSess = loadSavedSession();
+    if (savedSess) {
+      sessionRole = savedSess.role;
+      sessionUser = savedSess.name;
+      lastLockUserId = savedSess.id || 'admin';
+      unlocked = true;
+      $('lock-screen').hidden = true;
+      if (!edit && $('by')) $('by').value = currentUserName();
+      updateSidebarStatus();
+      renderCurrent();
+      resetIdleTimer();
+    } else {
+      lockApp('manual');
+    }
   } else {
     resetIdleTimer();
   }
@@ -6534,14 +6594,14 @@ const SBAH_XLSX = (() => {
     GoogleAuthProvider,
     signInWithPopup,
     signOut,
-    onAuthStateChanged
+    onAuthStateChanged,
+    setPersistence,
+    browserLocalPersistence
   } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
   import {
     getFirestore,
     doc,
     collection,
-    query,
-    where,
     getDoc,
     getDocs,
     setDoc,
@@ -6567,6 +6627,7 @@ const SBAH_XLSX = (() => {
   const app = initializeApp(firebaseConfig);
   try { getAnalytics(app); } catch (e) {}
   const auth = getAuth(app);
+  const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch(() => {});
   const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
@@ -7319,6 +7380,7 @@ const SBAH_XLSX = (() => {
     }
     setCloudUi('syncing', 'Signing in…', '');
     try {
+      await authPersistenceReady;
       await signInWithPopup(auth, provider);
     } catch (err) {
       const code = (err && err.code) || '';
