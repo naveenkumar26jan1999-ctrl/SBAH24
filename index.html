@@ -2031,6 +2031,7 @@ table.lt td.actions button {
         </div>
       </div>
 
+      <div class="kpi-grid" id="saved-pay-kpis" style="margin-bottom:12px"></div>
       <div class="kpi-grid" id="saved-kpis" style="margin-bottom:16px"></div>
       <div class="card">
         <div class="toolbar">
@@ -3283,7 +3284,7 @@ const SBAH_XLSX = (() => {
   const DEFAULT_REGS = [
     { key: 'HALLMARK', label: 'Hallmarking', sub: 'General jewellery hallmarking register', code: 'HM', color: '#143b2e' },
     { key: 'MBS', label: 'MBS', sub: 'MBS jewellery hallmarking register', code: 'MBS', color: '#9f7520' },
-    { key: 'MBS DIES COIN', label: 'MBS Dies Coin', sub: 'MBS dies coin register', code: 'MDC', color: '#2f3f7d' },
+    { key: 'MBS DIES COIN', label: 'MBS Dies Coin', sub: 'Always Non-Payment register', code: 'MDC', color: '#2f3f7d', alwaysFree: true },
     { key: 'MBS DIES JEWELLERY', label: 'MBS Dies Jewellery', sub: 'Chains, bangles & jewellery dies', code: 'MDJ', color: '#7c3a5e' },
     { key: 'XRF', label: 'XRF Test', sub: 'Customer name, article, quantity & price', code: 'XRF', color: '#0f6e43' }
   ];
@@ -3627,6 +3628,7 @@ const SBAH_XLSX = (() => {
 
   // ====== Payment / Non-Payment Semantics ======
   const isFree = n => !!up(n) && HM.free.includes(up(n));
+  const isAlwaysFreeReg = g => up(g) === 'MBS DIES COIN';
 
   function xrfStatus(r) {
     if (!r) return 'paid';
@@ -3642,7 +3644,7 @@ const SBAH_XLSX = (() => {
 
   function hmStatus(x) {
     if (!x) return 'paid';
-    if (isFree(x.n)) return 'free';
+    if (isAlwaysFreeReg(x.g) || isFree(x.n)) return 'free';
     if (x.np === true || x.ps === 'free') return 'free';
     if (x.pd === true || x.ps === 'paid') return 'paid';
     return 'unpaid';
@@ -4406,7 +4408,7 @@ const SBAH_XLSX = (() => {
       else if (st === 'unpaid') sumDue += a;
       else sumFree += a;
       const z = idx % 2 === 1;
-      const stLabel = st === 'free' ? (isFree(x.n) ? 'Non-Pay (Permanent)' : 'Non-Payment') : st === 'paid' ? 'Paid' : 'Unpaid';
+      const stLabel = st === 'free' ? ((isAlwaysFreeReg(x.g) || isFree(x.n)) ? 'Non-Pay (Permanent)' : 'Non-Payment') : st === 'paid' ? 'Paid' : 'Unpaid';
       const stStyle = st === 'free' ? S.FREE : st === 'paid' ? S.PAID : S.UNPAID;
       const amtStyle = st === 'free' ? S.FREE_CURR : st === 'paid' ? S.PAID_CURR : S.UNPAID_CURR;
       rows.push(simple ? [
@@ -4421,7 +4423,7 @@ const SBAH_XLSX = (() => {
         cx(stLabel, stStyle),
         cx(st === 'paid' ? (x.pm || 'Cash') : '', z ? S.ZEBRA_TEXT : S.TEXT),
         cx(x.by || '', z ? S.ZEBRA_TEXT : S.TEXT),
-        cx(st === 'free' ? (x.npNote || (isFree(x.n) ? 'Permanent Non-Payment' : 'One-time Non-Payment')) : '', z ? S.ZEBRA_TEXT : S.TEXT)
+        cx(st === 'free' ? (x.npNote || (isAlwaysFreeReg(x.g) ? 'MBS Dies Coin (Always Non-Payment)' : isFree(x.n) ? 'Permanent Non-Payment' : 'One-time Non-Payment')) : '', z ? S.ZEBRA_TEXT : S.TEXT)
       ] : [
         ci(idx + 1, z ? S.ZEBRA_INT : S.INT),
         cx(regMeta(x.g).label, z ? S.ZEBRA_TEXT : S.TEXT),
@@ -4436,7 +4438,7 @@ const SBAH_XLSX = (() => {
         cx(stLabel, stStyle),
         cx(st === 'paid' ? (x.pm || 'Cash') : '', z ? S.ZEBRA_TEXT : S.TEXT),
         cx(x.by || '', z ? S.ZEBRA_TEXT : S.TEXT),
-        cx(st === 'free' ? (x.npNote || (isFree(x.n) ? 'Permanent Non-Payment' : 'One-time Non-Payment')) : '', z ? S.ZEBRA_TEXT : S.TEXT)
+        cx(st === 'free' ? (x.npNote || (isAlwaysFreeReg(x.g) ? 'MBS Dies Coin (Always Non-Payment)' : isFree(x.n) ? 'Permanent Non-Payment' : 'One-time Non-Payment')) : '', z ? S.ZEBRA_TEXT : S.TEXT)
       ]);
     });
     rows.push(simple ? [
@@ -5201,6 +5203,22 @@ const SBAH_XLSX = (() => {
     const moWt = sumXrfWeight(moX);
     const allWt = sumXrfWeight(allX);
 
+    let sumPaid = 0, sumDue = 0, sumFree = 0, paidCnt = 0, dueCnt = 0, freeCnt = 0, legacyCnt = 0;
+    full.forEach(r => {
+      const st = xrfStatus(r), f = xrfFee(r);
+      if (st === 'paid') { sumPaid = round2(sumPaid + f); paidCnt++; }
+      else if (st === 'unpaid') { sumDue = round2(sumDue + f); dueCnt++; }
+      else if (st === 'free') { sumFree = round2(sumFree + f); freeCnt++; }
+      else legacyCnt++;
+    });
+
+    makeKpis('saved-pay-kpis', [
+      ['Paid (Received)', rs(sumPaid), `${paidCnt} paid report(s)`, 'green'],
+      ['Unpaid (Due)', rs(sumDue), `${dueCnt} unpaid report(s)`, sumDue > 0 ? 'red' : ''],
+      ['Non-Payment', rs(sumFree), `${freeCnt} non-pay report(s)`, 'indigo'],
+      ['Payment Total (Paid+Due)', rs(sumPaid + sumDue), `${full.length} matching${legacyCnt ? ` · ${legacyCnt} legacy` : ''}`, 'gold']
+    ]);
+
     makeKpis('saved-kpis', [
       ["Today's Weight", fmtWt(todayWt), `${todayX.length} XRF checked today`, 'green'],
       ['Filtered Total Weight', fmtWt(filtWt), `${full.length} matching report(s)`, 'gold'],
@@ -5209,18 +5227,17 @@ const SBAH_XLSX = (() => {
     ]);
 
     const slice = full.slice(0, savedLimit);
-    $('saved-meta').textContent = `Showing ${slice.length} of ${full.length} matching XRF report(s) · Total Weight: ${fmtWt(filtWt)}`;
+    $('saved-meta').textContent = `Showing ${slice.length} of ${full.length} matching XRF report(s) · Weight: ${fmtWt(filtWt)} · Paid: ${rs(sumPaid)} · Due: ${rs(sumDue)} · Non-Pay: ${rs(sumFree)}`;
     $('saved-more').hidden = full.length <= savedLimit;
 
     buildTable('list',
       ['Report No', 'Date', 'Saved At', 'Client', 'Metal', 'Weight', { label: 'Purity %', cls: 'num' }, 'By', 'Payment', 'Actions'],
       slice.map(r => {
         const st = xrfStatus(r);
-        const feeTxt = st === 'legacy' ? '' : rs(xrfFee(r));
+        const feeTxt = st === 'legacy' ? '' : (st === 'paid' && r.pm ? `${rs(xrfFee(r))} · ${r.pm}` : rs(xrfFee(r)));
         const acts = el('div', { style: 'display:flex;gap:3px;flex-wrap:wrap' },
           el('button', { type: 'button', text: 'Print', onclick: () => { fill(r); window.print(); } }),
           el('button', { type: 'button', text: 'Edit', onclick: () => { fill(r); show('entry'); } }),
-          el('button', { type: 'button', text: 'HTML', onclick: () => downloadHtmlCopy(r) }),
           st === 'unpaid' ? el('button', { type: 'button', class: 'primary', text: 'Mark Paid', onclick: () => xrfMarkStatus(r, 'paid', 'Cash') }) : null,
           st === 'unpaid' ? el('button', { type: 'button', class: 'indigo', text: 'Non-Pay', onclick: () => xrfMarkStatus(r, 'free') }) : null,
           el('button', { type: 'button', class: 'danger', text: 'Delete', onclick: () => delXrf(r) })
@@ -5308,25 +5325,28 @@ const SBAH_XLSX = (() => {
 
   function syncHmPaymentUI() {
     const cust = up($('hn').value);
+    const regFree = isAlwaysFreeReg(activeHmReg);
     const perm = isFree(cust);
-    if (perm) hmPayState.ps = 'free';
+    if (regFree || perm) hmPayState.ps = 'free';
 
     paintPaySeg('hm-pay-seg', hmPayState);
     paintModePills('hm-pay-mode', hmPayState);
 
     $('hm-mode-wrap').hidden = hmPayState.ps !== 'paid';
     $('hm-np-wrap').hidden = hmPayState.ps !== 'free';
-    $('hm-perm-free').checked = perm;
-    $('hm-perm-tag').hidden = !perm;
-    $('hm-perm-box').className = 'perm-box' + (perm ? ' is-free' : '');
+    $('hm-perm-free').checked = regFree || perm;
+    $('hm-perm-free').disabled = regFree;
+    $('hm-perm-tag').hidden = !(regFree || perm);
+    $('hm-perm-tag').textContent = regFree ? 'Always Non-Payment Register' : 'Permanent List';
+    $('hm-perm-box').className = 'perm-box' + ((regFree || perm) ? ' is-free' : '');
 
     $('hm-pay-seg').querySelectorAll('button').forEach(btn => {
-      btn.disabled = perm && btn.dataset.ps !== 'free';
+      btn.disabled = (regFree || perm) && btn.dataset.ps !== 'free';
     });
 
     const total = round2((num($('hq').value) || 0) * (num($('hr').value) || 0));
     if (hmPayState.ps === 'free') {
-      $('hamt').textContent = (perm ? 'Permanent Non-Payment (separate): ' : 'One-time Non-Payment (separate): ') + rs(total);
+      $('hamt').textContent = (regFree ? 'MBS Dies Coin — Always Non-Payment: ' : perm ? 'Permanent Non-Payment (separate): ' : 'One-time Non-Payment (separate): ') + rs(total);
       $('hamt').style.color = 'var(--indigo-700)';
     } else if (hmPayState.ps === 'unpaid') {
       $('hamt').textContent = 'Amount Due (Unpaid): ' + rs(total);
@@ -5366,7 +5386,7 @@ const SBAH_XLSX = (() => {
       hmPayState.ps = hmStatus(x);
       hmPayState.pm = x.pm || 'Cash';
     } else {
-      hmPayState.ps = 'paid';
+      hmPayState.ps = isAlwaysFreeReg(activeHmReg) ? 'free' : 'paid';
       hmPayState.pm = 'Cash';
     }
     syncHmPaymentUI();
@@ -5447,7 +5467,7 @@ const SBAH_XLSX = (() => {
           x.q,
           x.r,
           rs(hmAmt(x)),
-          statusBadge(st, '', isFree(x.n)),
+          statusBadge(st, '', isFree(x.n) || isAlwaysFreeReg(x.g)),
           { node: acts, cls: 'actions' }
         ] : [
           idx + 1,
@@ -5459,7 +5479,7 @@ const SBAH_XLSX = (() => {
           x.q,
           x.r,
           rs(hmAmt(x)),
-          statusBadge(st, '', isFree(x.n)),
+          statusBadge(st, '', isFree(x.n) || isAlwaysFreeReg(x.g)),
           { node: acts, cls: 'actions' }
         ];
       }),
@@ -5504,7 +5524,8 @@ const SBAH_XLSX = (() => {
   }
 
   function hmMarkStatus(x, newPs, mode = 'Cash') {
-    const updated = { ...x, pd: newPs === 'paid', np: newPs === 'free', ps: newPs, pm: newPs === 'paid' ? mode : '', npNote: newPs === 'free' ? (x.npNote || 'Marked Non-Payment') : '' };
+    if (isAlwaysFreeReg(x.g) && newPs !== 'free') return toast('MBS Dies Coin is always Non-Payment.', 'err');
+    const updated = { ...x, pd: newPs === 'paid', np: newPs === 'free', ps: newPs, pm: newPs === 'paid' ? mode : '', npNote: newPs === 'free' ? (x.npNote || (isAlwaysFreeReg(x.g) ? 'MBS Dies Coin (Always Non-Payment)' : 'Marked Non-Payment')) : '' };
     if (!putH({ ...HM, rows: HM.rows.map(y => y.id === x.id ? updated : y) })) return;
     addLog('hedit', `${x.g} ${dmy(x.d)}`, x.n, `Payment: ${hmStatus(x).toUpperCase()} → ${newPs.toUpperCase()} (${rs(hmAmt(x))})`);
     updateSidebarStatus();
@@ -5591,7 +5612,8 @@ const SBAH_XLSX = (() => {
     if (!activeHmReg) return;
     const q = num($('hq').value), r = num($('hr').value), n = up($('hn').value);
     if (!n || !$('hd').value || !(q > 0) || !(r >= 0)) return toast('Enter date, customer name, pieces, and rate.', 'err');
-    const finalPs = isFree(n) ? 'free' : hmPayState.ps;
+    const regFree = isAlwaysFreeReg(activeHmReg);
+    const finalPs = (regFree || isFree(n)) ? 'free' : hmPayState.ps;
     const nextId = Math.max(Date.now(), ...HM.rows.map(x => Number(x.id) || 0) + 1);
     const old = HM.rows.find(y => y.id === hid);
     const simple = isXrfTestReg();
@@ -5609,7 +5631,7 @@ const SBAH_XLSX = (() => {
       np: finalPs === 'free',
       ps: finalPs,
       pm: finalPs === 'paid' ? hmPayState.pm : '',
-      npNote: finalPs === 'free' ? $('hm-np-note').value.trim() : '',
+      npNote: finalPs === 'free' ? ($('hm-np-note').value.trim() || (regFree ? 'MBS Dies Coin (Always Non-Payment)' : '')) : '',
       by: old ? (old.by || '') : (SEC.enabled && SEC.admin ? currentUserName() : '')
     };
     if (!putH({ ...HM, rows: old ? HM.rows.map(y => y.id === hid ? x : y) : [...HM.rows, x] })) return;
@@ -5620,7 +5642,7 @@ const SBAH_XLSX = (() => {
     } else {
       addLog('hedit', `${x.g} ${dmy(x.d)}`, n, `Added (${x.q} ${x.a}, Rs ${hmAmt(x)}, ${finalPs})`);
       ['hh', 'ha', 'hq', 'hm-np-note'].forEach(i => $(i).value = '');
-      hmPayState.ps = isFree(n) ? 'free' : 'paid';
+      hmPayState.ps = (regFree || isFree(n)) ? 'free' : 'paid';
       syncHmPaymentUI();
       (simple ? $('ha') : $('hh')).focus();
       toast(`Added to ${regMeta(activeHmReg).label}`, 'ok');
@@ -5632,7 +5654,7 @@ const SBAH_XLSX = (() => {
   $('hn').onchange = () => {
     const prev = [...HM.rows].reverse().find(y => up(y.g) === activeHmReg && up(y.n) === up($('hn').value));
     if (prev && !$('hr').value) $('hr').value = prev.r;
-    if (isFree($('hn').value)) hmPayState.ps = 'free';
+    if (isAlwaysFreeReg(activeHmReg) || isFree($('hn').value)) hmPayState.ps = 'free';
     syncHmPaymentUI();
   };
   $('hn').oninput = $('hq').oninput = $('hr').oninput = syncHmPaymentUI;
@@ -5739,7 +5761,7 @@ const SBAH_XLSX = (() => {
           el('span', { class: 'badge reg', text: regMeta(x.g).label }),
           el('strong', { text: x.n }),
           x.h || '-', x.p || '-', x.a || '-', x.q, rs(hmAmt(x)),
-          statusBadge(st, '', isFree(x.n)),
+          statusBadge(st, '', isFree(x.n) || isAlwaysFreeReg(x.g)),
           st === 'unpaid' ? el('button', { type: 'button', class: 'sm primary', text: 'Mark Paid', onclick: () => hmMarkStatus(x, 'paid', 'Cash') }) : ''
         ];
       }),
