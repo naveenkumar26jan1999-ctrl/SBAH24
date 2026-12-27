@@ -1618,6 +1618,49 @@ table.lt td.actions button {
   line-height: 1.45;
 }
 .cloud-err-box a { color: var(--emerald-800); font-weight: 700; text-decoration: underline; }
+.cloud-members-panel {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.cloud-members-panel h5 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cloud-members-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.cloud-members-row input {
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.cloud-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cloud-member-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
 
 </style>
 <style id="print-style">
@@ -2452,6 +2495,18 @@ table.lt td.actions button {
           <button type="button" class="ghost" id="cloud-btn-signout" hidden>Sign Out</button>
         </div>
         <div id="cloud-err" class="cloud-err-box" role="alert" hidden></div>
+        <div id="cloud-members-panel" class="cloud-members-panel" hidden>
+          <h5>Authorized Sync Emails (Other PCs / Staff Gmail IDs)</h5>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--ink-muted)">
+            Add another Google email ID so that PC can sign in with its own email and sync the exact same live SBAH24 data both ways.
+          </p>
+          <div class="cloud-members-row">
+            <input type="email" id="cloud-member-email" placeholder="staff@gmail.com" style="flex:2;min-width:200px">
+            <input type="text" id="cloud-member-label" placeholder="Label (e.g. Office PC)" maxlength="80" style="flex:1;min-width:140px">
+            <button type="button" class="primary sm" id="cloud-btn-add-member">+ Allow Email</button>
+          </div>
+          <div id="cloud-member-list" class="cloud-member-list"></div>
+        </div>
       </div>
 
       <div class="grid-2" style="margin-bottom:18px">
@@ -6490,6 +6545,7 @@ const SBAH_XLSX = (() => {
     getDoc,
     getDocs,
     setDoc,
+    deleteDoc,
     onSnapshot,
     serverTimestamp,
     writeBatch
@@ -6517,6 +6573,9 @@ const SBAH_XLSX = (() => {
 
   const OWNER_EMAIL = 'naveenkumar26jan1999@gmail.com';
   const $id = id => document.getElementById(id);
+  const utf8Encoder = new TextEncoder();
+  const utf8Bytes = str => utf8Encoder.encode(String(str ?? '')).length;
+  const isOwnerUser = u => !!(u && u.email && u.emailVerified && u.email.toLowerCase() === OWNER_EMAIL);
 
   // Structured Firestore error handler
   function handleFirestoreError(error, operationType, path) {
@@ -6544,12 +6603,21 @@ const SBAH_XLSX = (() => {
   const safeXrfId = r => String(r || '').trim().replace(/\//g, '__').replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 120);
   const safeHmId = id => String(id ?? '').trim().replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 80);
   const clipStr = (v, max) => String(v ?? '').slice(0, max);
+  const isValidEmailStr = e => /^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$/.test(e) && e.length >= 5 && e.length <= 254;
 
   function safeUpdatedBy() {
     const b = window.__SBAH_BRIDGE__;
     const u = auth.currentUser;
     const raw = (b && b.getState().currentUser) || (u && u.email) || 'Owner';
-    return clipStr(raw, 120);
+    return clipStr(String(raw).trim() || 'Owner', 120);
+  }
+
+  // Preserve original creator ownerId on updates so firestore.rules immutability passes across different Gmail logins
+  function docOwnerId(existingData) {
+    if (existingData && typeof existingData.ownerId === 'string' && existingData.ownerId.length > 0) {
+      return existingData.ownerId;
+    }
+    return currentUser ? currentUser.uid : '';
   }
 
   // Canonical HSEED map for minimal diff storage in Firestore
@@ -6573,11 +6641,60 @@ const SBAH_XLSX = (() => {
   let syncReady = false;
   let unsubs = [];
   let pendingTimers = {};
-  let cloudMeta = {}; // docId -> parsed data
-  let cloudXrf = new Map(); // docId -> { key, payloadJson, deleted }
-  let cloudHm = new Map();  // docId -> { rowId, payloadJson, deleted }
+  let cloudMeta = {}; // docId -> doc data
+  let cloudXrf = new Map(); // docId -> doc data
+  let cloudHm = new Map();  // docId -> doc data
+  let cloudMembers = [];    // [{ id, email, label, active }]
   let lastMetaJson = { settings: '', sec: '', hm: '', expenses: '', log: '' };
   let lastSyncAt = 0;
+
+  function renderMemberList() {
+    const panel = $id('cloud-members-panel');
+    const listEl = $id('cloud-member-list');
+    const showPanel = !!(currentUser && syncReady && isOwnerUser(currentUser));
+    if (panel) panel.hidden = !showPanel;
+    if (!listEl || !showPanel) return;
+
+    const ownerItem = document.createElement('div');
+    ownerItem.className = 'cloud-member-item';
+    const ownerLeft = document.createElement('span');
+    const ownerStrong = document.createElement('strong');
+    ownerStrong.textContent = OWNER_EMAIL;
+    ownerLeft.appendChild(ownerStrong);
+    ownerLeft.appendChild(document.createTextNode(' · Owner'));
+    const ownerBadge = document.createElement('span');
+    ownerBadge.className = 'badge paid';
+    ownerBadge.textContent = 'Primary Admin';
+    ownerItem.appendChild(ownerLeft);
+    ownerItem.appendChild(ownerBadge);
+
+    const items = [ownerItem];
+    cloudMembers.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'cloud-member-item';
+      const left = document.createElement('span');
+      const strong = document.createElement('strong');
+      strong.textContent = m.email || m.id;
+      left.appendChild(strong);
+      if (m.label) left.appendChild(document.createTextNode(' · ' + m.label));
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex;gap:6px;align-items:center';
+      const stBadge = document.createElement('span');
+      stBadge.className = 'badge ' + (m.active ? 'paid' : 'warn');
+      stBadge.textContent = m.active ? 'Allowed' : 'Paused';
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'danger sm';
+      rmBtn.textContent = 'Remove';
+      rmBtn.onclick = () => removeAllowedEmail(m.email || m.id);
+      right.appendChild(stBadge);
+      right.appendChild(rmBtn);
+      row.appendChild(left);
+      row.appendChild(right);
+      items.push(row);
+    });
+    listEl.replaceChildren(...items);
+  }
 
   function setCloudUi(state, label, detailMsg, showOpenLink) {
     const topBtn = $id('cloud-sync-btn');
@@ -6599,11 +6716,18 @@ const SBAH_XLSX = (() => {
       badge.className = 'badge ' + (state === 'synced' ? 'paid' : state === 'error' ? 'unpaid' : 'warn');
       badge.textContent = label;
     }
-    if (emailEl) emailEl.textContent = currentUser ? (currentUser.email || 'Signed in') : 'Not signed in';
+    if (emailEl) {
+      if (currentUser) {
+        emailEl.textContent = (currentUser.email || 'Signed in') + (isOwnerUser(currentUser) ? ' (Owner)' : ' (Authorized Member)');
+      } else {
+        emailEl.textContent = 'Not signed in';
+      }
+    }
     if (lastEl) lastEl.textContent = lastSyncAt ? new Date(lastSyncAt).toLocaleString() : 'Never';
     if (btnIn) btnIn.hidden = !!currentUser;
-    if (btnSync) btnSync.hidden = !currentUser;
+    if (btnSync) btnSync.hidden = !currentUser || !syncReady;
     if (btnOut) btnOut.hidden = !currentUser;
+    renderMemberList();
 
     if (errBox) {
       if (detailMsg) {
@@ -6630,17 +6754,18 @@ const SBAH_XLSX = (() => {
     Object.values(pendingTimers).forEach(t => clearTimeout(t));
     pendingTimers = {};
     syncReady = false;
+    cloudMembers = [];
   }
 
-  function capArrayJson(arr, maxLen) {
+  function capArrayJson(arr, maxChars, maxBytes) {
     let list = Array.isArray(arr) ? arr : [];
     let str = JSON.stringify(list);
-    if (str.length <= maxLen) return str;
-    while (list.length > 10 && str.length > maxLen) {
+    if (str.length <= maxChars && utf8Bytes(str) <= maxBytes) return str;
+    while (list.length > 10 && (str.length > maxChars || utf8Bytes(str) > maxBytes)) {
       list = list.slice(Math.floor(list.length * 0.2));
       str = JSON.stringify(list);
     }
-    if (str.length > maxLen) return '[]';
+    if (str.length > maxChars || utf8Bytes(str) > maxBytes) return '[]';
     return str;
   }
 
@@ -6730,9 +6855,9 @@ const SBAH_XLSX = (() => {
     }
   }
 
-  function makeMetaDoc(payloadJson) {
+  function makeMetaDoc(docId, payloadJson) {
     return {
-      ownerId: currentUser.uid,
+      ownerId: docOwnerId(cloudMeta[docId]),
       payloadJson,
       updatedAt: serverTimestamp(),
       updatedBy: safeUpdatedBy()
@@ -6750,39 +6875,41 @@ const SBAH_XLSX = (() => {
       if (!rid || !/^[A-Za-z0-9_.:-]{1,80}$/.test(rid)) return;
       seenIds.add(rid);
       const json = JSON.stringify(row);
-      if (json.length > 20000) return;
+      if (json.length < 2 || json.length > 20000 || utf8Bytes(json) > 40000) return;
       const existingCloud = cloudHm.get(rid);
       const seedJson = hseedJsonById.get(rid);
       if (existingCloud) {
         if (existingCloud.deleted || existingCloud.payloadJson !== json) {
-          const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          const ownerId = docOwnerId(existingCloud);
+          const data = { ownerId, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
           ops.push({ ref: doc(db, 'sbah_hm', rid), data });
-          cloudHm.set(rid, { rowId: rid, payloadJson: json, deleted: false });
+          cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: json, deleted: false });
         }
       } else if (seedJson !== json) {
-        const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        const ownerId = currentUser.uid;
+        const data = { ownerId, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
         ops.push({ ref: doc(db, 'sbah_hm', rid), data });
-        cloudHm.set(rid, { rowId: rid, payloadJson: json, deleted: false });
+        cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: json, deleted: false });
       }
     });
     if (includeDeletes) {
-      // Deleted HSEED rows
       hseedById.forEach((_, rid) => {
         if (!seenIds.has(rid)) {
           const ex = cloudHm.get(rid);
           if (!ex || !ex.deleted) {
-            const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+            const ownerId = docOwnerId(ex);
+            const data = { ownerId, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
             ops.push({ ref: doc(db, 'sbah_hm', rid), data });
-            cloudHm.set(rid, { rowId: rid, payloadJson: '', deleted: true });
+            cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: '', deleted: true });
           }
         }
       });
-      // Deleted custom cloud rows
       cloudHm.forEach((rec, rid) => {
         if (!seenIds.has(rid) && rec && !rec.deleted) {
-          const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          const ownerId = docOwnerId(rec);
+          const data = { ownerId, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
           ops.push({ ref: doc(db, 'sbah_hm', rid), data });
-          cloudHm.set(rid, { rowId: rid, payloadJson: '', deleted: true });
+          cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: '', deleted: true });
         }
       });
     }
@@ -6798,21 +6925,26 @@ const SBAH_XLSX = (() => {
       if (!id || !/^[A-Za-z0-9_.:-]{1,120}$/.test(id)) return;
       seen.add(id);
       const json = JSON.stringify(rec);
-      if (json.length > 20000) return;
-      const key = clipStr(rec.r, 100);
+      if (json.length < 2 || json.length > 20000 || utf8Bytes(json) > 40000) return;
+      const key = clipStr(rec.r.trim(), 100);
+      if (!/\S/.test(key)) return;
       const ex = cloudXrf.get(id);
       if (!ex || ex.deleted || ex.payloadJson !== json) {
-        const data = { ownerId: currentUser.uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        const ownerId = docOwnerId(ex);
+        const keepKey = (ex && typeof ex.key === 'string' && ex.key.length > 0) ? ex.key : key;
+        const data = { ownerId, key: keepKey, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
         ops.push({ ref: doc(db, 'sbah_xrf', id), data });
-        cloudXrf.set(id, { key, payloadJson: json, deleted: false });
+        cloudXrf.set(id, { ownerId, key: keepKey, payloadJson: json, deleted: false });
       }
     });
     if (includeDeletes) {
       cloudXrf.forEach((ex, id) => {
         if (!seen.has(id) && ex && !ex.deleted) {
-          const data = { ownerId: currentUser.uid, key: clipStr(ex.key || id, 100), payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          const ownerId = docOwnerId(ex);
+          const keepKey = clipStr(ex.key || id, 100);
+          const data = { ownerId, key: keepKey, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
           ops.push({ ref: doc(db, 'sbah_xrf', id), data });
-          cloudXrf.set(id, { key: ex.key || id, payloadJson: '', deleted: true });
+          cloudXrf.set(id, { ownerId, key: keepKey, payloadJson: '', deleted: true });
         }
       });
     }
@@ -6829,29 +6961,44 @@ const SBAH_XLSX = (() => {
       const ops = [];
       const fyVal = clipStr(st.FY || '', 20);
       const feeVal = Math.max(0, Math.min(1000000, Number(st.CFG && st.CFG.defaultFee) || 50));
-      ops.push({
-        ref: doc(db, 'sbah_meta', 'settings'),
-        data: { ownerId: currentUser.uid, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() }
-      });
-      const secJson = JSON.stringify(st.SEC || {});
-      if (secJson.length <= 95000) {
-        ops.push({ ref: doc(db, 'sbah_meta', 'sec'), data: makeMetaDoc(secJson) });
-        lastMetaJson.sec = secJson;
+      const settingsOwner = docOwnerId(cloudMeta.settings);
+      const settingsData = { ownerId: settingsOwner, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+      ops.push({ ref: doc(db, 'sbah_meta', 'settings'), data: settingsData });
+      cloudMeta.settings = { ...settingsData };
+
+      // Only the primary owner account can write sbah_meta/sec (Admin/Staff PIN config)
+      if (isOwnerUser(currentUser)) {
+        const secJson = JSON.stringify(st.SEC || {});
+        if (secJson.length <= 95000 && utf8Bytes(secJson) <= 145000) {
+          const secDoc = makeMetaDoc('sec', secJson);
+          ops.push({ ref: doc(db, 'sbah_meta', 'sec'), data: secDoc });
+          cloudMeta.sec = { ...secDoc };
+          lastMetaJson.sec = secJson;
+        }
       }
+
       const hmMetaJson = JSON.stringify({
         free: (st.HM && st.HM.free) || [],
         freeMeta: (st.HM && st.HM.freeMeta) || {},
         customRegs: (st.HM && st.HM.customRegs) || []
       });
-      if (hmMetaJson.length <= 195000) {
-        ops.push({ ref: doc(db, 'sbah_meta', 'hm'), data: makeMetaDoc(hmMetaJson) });
+      if (hmMetaJson.length <= 195000 && utf8Bytes(hmMetaJson) <= 290000) {
+        const hmDoc = makeMetaDoc('hm', hmMetaJson);
+        ops.push({ ref: doc(db, 'sbah_meta', 'hm'), data: hmDoc });
+        cloudMeta.hm = { ...hmDoc };
         lastMetaJson.hm = hmMetaJson;
       }
-      const expJson = capArrayJson(st.X, 480000);
-      ops.push({ ref: doc(db, 'sbah_meta', 'expenses'), data: makeMetaDoc(expJson) });
+
+      const expJson = capArrayJson(st.X, 480000, 720000);
+      const expDoc = makeMetaDoc('expenses', expJson);
+      ops.push({ ref: doc(db, 'sbah_meta', 'expenses'), data: expDoc });
+      cloudMeta.expenses = { ...expDoc };
       lastMetaJson.expenses = expJson;
-      const logJson = capArrayJson(st.LOG, 450000);
-      ops.push({ ref: doc(db, 'sbah_meta', 'log'), data: makeMetaDoc(logJson) });
+
+      const logJson = capArrayJson(st.LOG, 450000, 700000);
+      const logDoc = makeMetaDoc('log', logJson);
+      ops.push({ ref: doc(db, 'sbah_meta', 'log'), data: logDoc });
+      cloudMeta.log = { ...logDoc };
       lastMetaJson.log = logJson;
 
       ops.push(...collectLocalXrfDiffOps(st.local, !!forceOverwrite));
@@ -6867,17 +7014,60 @@ const SBAH_XLSX = (() => {
     }
   }
 
+  async function addAllowedEmail() {
+    if (!currentUser || !isOwnerUser(currentUser)) return;
+    const emailEl = $id('cloud-member-email');
+    const labelEl = $id('cloud-member-label');
+    const email = String((emailEl && emailEl.value) || '').trim().toLowerCase();
+    const label = clipStr(String((labelEl && labelEl.value) || '').trim(), 80);
+    if (!isValidEmailStr(email)) {
+      if (window.__SBAH_BRIDGE__) window.__SBAH_BRIDGE__.toast('Enter a valid Gmail / Google email address.', 'err');
+      return;
+    }
+    if (email === OWNER_EMAIL) {
+      if (window.__SBAH_BRIDGE__) window.__SBAH_BRIDGE__.toast('This email is already the primary owner.', 'ok');
+      return;
+    }
+    try {
+      await setDoc(doc(db, 'sbah_access', email), {
+        email,
+        label,
+        active: true,
+        addedBy: safeUpdatedBy(),
+        updatedAt: serverTimestamp()
+      });
+      if (emailEl) emailEl.value = '';
+      if (labelEl) labelEl.value = '';
+      if (window.__SBAH_BRIDGE__) window.__SBAH_BRIDGE__.toast(`Allowed ${email} for live cloud sync.`, 'ok');
+    } catch (err) {
+      const info = handleFirestoreError(err, 'write', 'sbah_access/' + email);
+      setCloudUi('error', 'Access Error', 'Could not add email: ' + info.error);
+    }
+  }
+
+  async function removeAllowedEmail(email) {
+    if (!currentUser || !isOwnerUser(currentUser)) return;
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return;
+    try {
+      await deleteDoc(doc(db, 'sbah_access', clean));
+      if (window.__SBAH_BRIDGE__) window.__SBAH_BRIDGE__.toast(`Removed sync access for ${clean}.`, 'ok');
+    } catch (err) {
+      const info = handleFirestoreError(err, 'delete', 'sbah_access/' + clean);
+      setCloudUi('error', 'Access Error', 'Could not remove email: ' + info.error);
+    }
+  }
+
   async function initialSyncAndListen(user) {
     currentUser = user;
     initHseedIndex();
     setCloudUi('syncing', 'Syncing…', '');
     try {
-      const uid = user.uid;
       const META_IDS = ['settings', 'sec', 'hm', 'expenses', 'log'];
       const [metaSnaps, xrfSnap, hmSnap] = await Promise.all([
         Promise.all(META_IDS.map(mid => getDoc(doc(db, 'sbah_meta', mid)))),
-        getDocs(query(collection(db, 'sbah_xrf'), where('ownerId', '==', uid))),
-        getDocs(query(collection(db, 'sbah_hm'), where('ownerId', '==', uid)))
+        getDocs(collection(db, 'sbah_xrf')),
+        getDocs(collection(db, 'sbah_hm'))
       ]);
 
       cloudMeta = {};
@@ -6894,10 +7084,9 @@ const SBAH_XLSX = (() => {
       const st = b ? b.getState() : null;
 
       if (!cloudMeta.settings) {
-        // Brand-new Firestore DB: upload existing localStorage state immediately so nothing is lost
         await pushAllLocalToCloud(true);
       } else {
-        // Existing cloud DB: merge any strictly local-only XRF/HM rows not yet in cloud
+        // Merge any strictly local-only XRF/HM rows not yet in shared cloud DB
         const mergeOps = [];
         if (st) {
           (st.local || []).forEach(rec => {
@@ -6905,13 +7094,11 @@ const SBAH_XLSX = (() => {
             const id = safeXrfId(rec.r);
             if (id && !cloudXrf.has(id)) {
               const json = JSON.stringify(rec);
-              if (json.length <= 20000) {
-                const key = clipStr(rec.r, 100);
-                mergeOps.push({
-                  ref: doc(db, 'sbah_xrf', id),
-                  data: { ownerId: uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() }
-                });
-                cloudXrf.set(id, { key, payloadJson: json, deleted: false });
+              const key = clipStr(rec.r.trim(), 100);
+              if (json.length >= 2 && json.length <= 20000 && utf8Bytes(json) <= 40000 && /\S/.test(key)) {
+                const data = { ownerId: user.uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+                mergeOps.push({ ref: doc(db, 'sbah_xrf', id), data });
+                cloudXrf.set(id, { ownerId: user.uid, key, payloadJson: json, deleted: false });
               }
             }
           });
@@ -6919,26 +7106,21 @@ const SBAH_XLSX = (() => {
             if (!row || row.id === undefined || row.id === null) return;
             const rid = safeHmId(row.id);
             const json = JSON.stringify(row);
-            if (rid && !cloudHm.has(rid) && hseedJsonById.get(rid) !== json && json.length <= 20000) {
-              mergeOps.push({
-                ref: doc(db, 'sbah_hm', rid),
-                data: { ownerId: uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() }
-              });
-              cloudHm.set(rid, { rowId: rid, payloadJson: json, deleted: false });
+            if (rid && !cloudHm.has(rid) && hseedJsonById.get(rid) !== json && json.length >= 2 && json.length <= 20000 && utf8Bytes(json) <= 40000) {
+              const data = { ownerId: user.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+              mergeOps.push({ ref: doc(db, 'sbah_hm', rid), data });
+              cloudHm.set(rid, { ownerId: user.uid, rowId: rid, payloadJson: json, deleted: false });
             }
           });
           if (mergeOps.length) await commitBatchOps(mergeOps);
         }
 
-        // Prime cached JSON strings to prevent echo writes
         ['sec', 'hm', 'expenses', 'log'].forEach(k => {
           lastMetaJson[k] = (cloudMeta[k] && cloudMeta[k].payloadJson) || '';
         });
         if (cloudMeta.settings) {
           lastMetaJson.settings = JSON.stringify({ fy: cloudMeta.settings.fy || '', defaultFee: cloudMeta.settings.defaultFee ?? 50 });
         }
-
-        // Apply merged cloud truth into the UI & localStorage
         applyCloudSnapshotToApp();
       }
 
@@ -6946,8 +7128,8 @@ const SBAH_XLSX = (() => {
       syncReady = true;
       setCloudUi('synced', 'Synced', '');
 
-      // Real-time listeners (gated inside authenticated owner session)
-      ['settings', 'sec', 'hm', 'expenses', 'log'].forEach(mid => {
+      // Real-time listeners for shared lab workspace (all authorized emails stay live in sync both ways!)
+      META_IDS.forEach(mid => {
         unsubs.push(onSnapshot(
           doc(db, 'sbah_meta', mid),
           snap => {
@@ -6978,7 +7160,7 @@ const SBAH_XLSX = (() => {
       });
 
       unsubs.push(onSnapshot(
-        query(collection(db, 'sbah_xrf'), where('ownerId', '==', uid)),
+        collection(db, 'sbah_xrf'),
         snap => {
           if (snap.metadata.hasPendingWrites) return;
           let changed = false;
@@ -7000,7 +7182,7 @@ const SBAH_XLSX = (() => {
       ));
 
       unsubs.push(onSnapshot(
-        query(collection(db, 'sbah_hm'), where('ownerId', '==', uid)),
+        collection(db, 'sbah_hm'),
         snap => {
           if (snap.metadata.hasPendingWrites) return;
           let changed = false;
@@ -7020,11 +7202,30 @@ const SBAH_XLSX = (() => {
           setCloudUi('error', 'Sync Error', 'Hallmarking live sync error: ' + info.error);
         }
       ));
+
+      // Owner-only live listener for authorized sync email list
+      if (isOwnerUser(user)) {
+        unsubs.push(onSnapshot(
+          collection(db, 'sbah_access'),
+          snap => {
+            cloudMembers = [];
+            snap.forEach(d => {
+              const dt = d.data() || {};
+              cloudMembers.push({ id: d.id, email: dt.email || d.id, label: dt.label || '', active: dt.active !== false });
+            });
+            cloudMembers.sort((a, b) => a.email.localeCompare(b.email));
+            renderMemberList();
+          },
+          err => {
+            handleFirestoreError(err, 'list', 'sbah_access');
+          }
+        ));
+      }
     } catch (err) {
-      const info = handleFirestoreError(err, 'list', 'sbah_meta');
+      const info = handleFirestoreError(err, 'list', 'sbah_meta/xrf/hm');
       const isDenied = String(info.error).toLowerCase().includes('permission');
       const msg = isDenied
-        ? `Access denied for ${user.email || 'this account'}. Please sign out and sign in with the authorized owner Google account (${OWNER_EMAIL}).`
+        ? `Access not enabled yet for ${user.email || 'this Google account'}. Sign in with the owner email (${OWNER_EMAIL}) — or ask the owner to add ${user.email || 'this email'} under Security & Settings → Cloud Sync → Authorized Sync Emails.`
         : 'Could not connect to Cloud Firestore: ' + info.error;
       setCloudUi('error', isDenied ? 'Access Denied' : 'Sync Error', msg);
     }
@@ -7032,6 +7233,7 @@ const SBAH_XLSX = (() => {
 
   async function pushLocalSlice(kind, data) {
     if (!currentUser || !syncReady) return;
+    if (kind === 'sec' && !isOwnerUser(currentUser)) return;
     setCloudUi('syncing', 'Syncing…', '');
     try {
       if (kind === 'settings') {
@@ -7039,24 +7241,31 @@ const SBAH_XLSX = (() => {
         const feeVal = Math.max(0, Math.min(1000000, Number(data && data.defaultFee) || 50));
         const keyStr = JSON.stringify({ fy: fyVal, defaultFee: feeVal });
         if (keyStr === lastMetaJson.settings) { setCloudUi('synced', 'Synced', ''); return; }
-        await setDoc(doc(db, 'sbah_meta', 'settings'), {
-          ownerId: currentUser.uid, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy()
-        });
+        const ownerId = docOwnerId(cloudMeta.settings);
+        const payload = { ownerId, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        await setDoc(doc(db, 'sbah_meta', 'settings'), payload);
+        cloudMeta.settings = { ...payload };
         lastMetaJson.settings = keyStr;
       } else if (kind === 'sec') {
         const secJson = JSON.stringify(data || {});
-        if (secJson.length > 95000 || secJson === lastMetaJson.sec) { setCloudUi('synced', 'Synced', ''); return; }
-        await setDoc(doc(db, 'sbah_meta', 'sec'), makeMetaDoc(secJson));
+        if (secJson.length > 95000 || utf8Bytes(secJson) > 145000 || secJson === lastMetaJson.sec) { setCloudUi('synced', 'Synced', ''); return; }
+        const payload = makeMetaDoc('sec', secJson);
+        await setDoc(doc(db, 'sbah_meta', 'sec'), payload);
+        cloudMeta.sec = { ...payload };
         lastMetaJson.sec = secJson;
       } else if (kind === 'expenses') {
-        const expJson = capArrayJson(data, 480000);
+        const expJson = capArrayJson(data, 480000, 720000);
         if (expJson === lastMetaJson.expenses) { setCloudUi('synced', 'Synced', ''); return; }
-        await setDoc(doc(db, 'sbah_meta', 'expenses'), makeMetaDoc(expJson));
+        const payload = makeMetaDoc('expenses', expJson);
+        await setDoc(doc(db, 'sbah_meta', 'expenses'), payload);
+        cloudMeta.expenses = { ...payload };
         lastMetaJson.expenses = expJson;
       } else if (kind === 'log') {
-        const logJson = capArrayJson(data, 450000);
+        const logJson = capArrayJson(data, 450000, 700000);
         if (logJson === lastMetaJson.log) { setCloudUi('synced', 'Synced', ''); return; }
-        await setDoc(doc(db, 'sbah_meta', 'log'), makeMetaDoc(logJson));
+        const payload = makeMetaDoc('log', logJson);
+        await setDoc(doc(db, 'sbah_meta', 'log'), payload);
+        cloudMeta.log = { ...payload };
         lastMetaJson.log = logJson;
       } else if (kind === 'xrf') {
         const ops = collectLocalXrfDiffOps(data, true);
@@ -7068,8 +7277,10 @@ const SBAH_XLSX = (() => {
           freeMeta: (data && data.freeMeta) || {},
           customRegs: (data && data.customRegs) || []
         });
-        if (hmMetaJson.length <= 195000 && hmMetaJson !== lastMetaJson.hm) {
-          ops.push({ ref: doc(db, 'sbah_meta', 'hm'), data: makeMetaDoc(hmMetaJson) });
+        if (hmMetaJson.length <= 195000 && utf8Bytes(hmMetaJson) <= 290000 && hmMetaJson !== lastMetaJson.hm) {
+          const hmDoc = makeMetaDoc('hm', hmMetaJson);
+          ops.push({ ref: doc(db, 'sbah_meta', 'hm'), data: hmDoc });
+          cloudMeta.hm = { ...hmDoc };
           lastMetaJson.hm = hmMetaJson;
         }
         if (ops.length) await commitBatchOps(ops);
@@ -7085,6 +7296,7 @@ const SBAH_XLSX = (() => {
   window.__SBAH_CLOUD__ = {
     onLocalChange(kind, data) {
       if (!currentUser || !syncReady) return;
+      if (kind === 'sec' && !isOwnerUser(currentUser)) return;
       if (pendingTimers[kind]) clearTimeout(pendingTimers[kind]);
       const delay = (kind === 'log' || kind === 'expenses') ? 700 : 120;
       pendingTimers[kind] = setTimeout(() => {
@@ -7095,7 +7307,6 @@ const SBAH_XLSX = (() => {
   };
 
   async function doGoogleSignIn() {
-    // Firebase Auth authorizes localhost (not 127.0.0.1)
     const standaloneUrl = new URL(window.location.href);
     if (standaloneUrl.hostname === '127.0.0.1') {
       standaloneUrl.hostname = 'localhost';
@@ -7134,6 +7345,10 @@ const SBAH_XLSX = (() => {
     clearListeners();
     await signOut(auth);
   };
+  const btnAddMem = $id('cloud-btn-add-member');
+  if (btnAddMem) btnAddMem.onclick = addAllowedEmail;
+  const inpMemEmail = $id('cloud-member-email');
+  if (inpMemEmail) inpMemEmail.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addAllowedEmail(); } };
 
   onAuthStateChanged(auth, user => {
     clearListeners();

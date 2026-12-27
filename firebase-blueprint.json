@@ -1,13 +1,45 @@
 {
   "entities": {
+    "AccessMemberDoc": {
+      "title": "Authorized Sync Member",
+      "description": "Owner-managed Google email allowlist granting shared real-time read/write access to the SBAH24 lab workspace.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Lowercase Google email address (matches document ID).",
+          "maxLength": 254
+        },
+        "label": {
+          "type": "string",
+          "description": "Optional display label (e.g. Office PC, Counter Staff).",
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether this email currently has access."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "Owner email or name who granted access.",
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        }
+      },
+      "required": ["email", "label", "active", "addedBy", "updatedAt"]
+    },
     "SettingsDoc": {
       "title": "Lab Settings",
-      "description": "Financial year and default XRF fee configuration for SBAH24.",
+      "description": "Shared financial year and default XRF fee configuration for SBAH24.",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the lab owner.",
+          "description": "Firebase Auth UID of the document creator (immutable).",
           "maxLength": 128
         },
         "fy": {
@@ -34,12 +66,12 @@
     },
     "MetaPayloadDoc": {
       "title": "Serialized Workspace State",
-      "description": "Serialized JSON state for compact workspace slices (sec, hm metadata, expenses, recent audit log).",
+      "description": "Serialized JSON state for compact shared workspace slices (sec, hm metadata, expenses, recent audit log).",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the lab owner.",
+          "description": "Firebase Auth UID of the document creator (immutable).",
           "maxLength": 128
         },
         "payloadJson": {
@@ -62,12 +94,12 @@
     },
     "XrfReportDoc": {
       "title": "XRF Report Record",
-      "description": "Individual added or modified XRF lab report record with soft-delete support.",
+      "description": "Shared individual added or modified XRF lab report record with soft-delete support.",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the lab owner.",
+          "description": "Firebase Auth UID of the document creator (immutable).",
           "maxLength": 128
         },
         "key": {
@@ -77,7 +109,7 @@
         },
         "payloadJson": {
           "type": "string",
-          "description": "Serialized XRF report object JSON.",
+          "description": "Serialized XRF report object JSON (empty string when deleted is true).",
           "maxLength": 20000
         },
         "deleted": {
@@ -99,12 +131,12 @@
     },
     "HallmarkingRowDoc": {
       "title": "Hallmarking Register Row",
-      "description": "Individual added or modified Hallmarking entry relative to embedded HSEED.",
+      "description": "Shared individual added or modified Hallmarking entry relative to embedded HSEED.",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the lab owner.",
+          "description": "Firebase Auth UID of the document creator (immutable).",
           "maxLength": 128
         },
         "rowId": {
@@ -114,7 +146,7 @@
         },
         "payloadJson": {
           "type": "string",
-          "description": "Serialized Hallmarking row JSON.",
+          "description": "Serialized Hallmarking row JSON (empty string when deleted is true).",
           "maxLength": 20000
         },
         "deleted": {
@@ -136,33 +168,37 @@
     }
   },
   "firestore": {
+    "/sbah_access/{emailId}": {
+      "schema": "AccessMemberDoc",
+      "description": "Owner-managed allowlist of Google emails permitted to sync the shared SBAH24 lab workspace."
+    },
     "/sbah_meta/settings": {
       "schema": "SettingsDoc",
-      "description": "Lab FY and default XRF fee settings."
+      "description": "Shared lab FY and default XRF fee settings."
     },
     "/sbah_meta/sec": {
       "schema": "MetaPayloadDoc",
-      "description": "Local PIN lock and staff user account configuration (PBKDF2 hashes)."
+      "description": "Local PIN lock and staff user account configuration (PBKDF2 hashes). Owner write only; members read."
     },
     "/sbah_meta/hm": {
       "schema": "MetaPayloadDoc",
-      "description": "Hallmarking metadata: non-payment customers (free, freeMeta) and custom registers."
+      "description": "Shared Hallmarking metadata: non-payment customers (free, freeMeta) and custom registers."
     },
     "/sbah_meta/expenses": {
       "schema": "MetaPayloadDoc",
-      "description": "Expenses and staff advance entries array."
+      "description": "Shared expenses and staff advance entries array."
     },
     "/sbah_meta/log": {
       "schema": "MetaPayloadDoc",
-      "description": "Latest tamper-evident audit log entries (up to 400 entries)."
+      "description": "Shared recent audit log entries (up to 400 entries). Client-side hash chain; owner delete only."
     },
     "/sbah_xrf/{docId}": {
       "schema": "XrfReportDoc",
-      "description": "Individual added or modified XRF lab reports synced across devices."
+      "description": "Shared individual added or modified XRF lab reports synced across authorized devices/emails."
     },
     "/sbah_hm/{docId}": {
       "schema": "HallmarkingRowDoc",
-      "description": "Individual added or modified Hallmarking rows synced across devices."
+      "description": "Shared individual added or modified Hallmarking rows synced across authorized devices/emails."
     }
   }
 }
