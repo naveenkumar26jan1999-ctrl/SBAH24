@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src data: blob: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self' data:; connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; form-action 'none'; base-uri 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://apis.google.com; style-src 'unsafe-inline'; img-src data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://lh3.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src https://sbah24-bec5c.firebaseapp.com https://accounts.google.com; form-action 'none'; base-uri 'none';">
 <title>Sri Balaji Assaying &amp; Hallmark — XRF &amp; Hallmarking Suite</title>
 <style id="app-style">
 :root {
@@ -1571,6 +1571,54 @@ table.lt td.actions button {
 
 @media screen and (max-width:720px){.hm-pay-grid{grid-template-columns:1fr!important}}
 
+/* ====== Firebase Cloud Sync ====== */
+.cloud-chip {
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  transition: background .15s, border-color .15s, color .15s;
+}
+.cloud-chip:hover { background: var(--emerald-50); border-color: var(--emerald-600); color: var(--emerald-800); }
+.cloud-chip.synced { background: var(--emerald-50); border-color: #b7e1c9; color: var(--emerald-600); }
+.cloud-chip.syncing { background: var(--gold-50); border-color: var(--gold-400); color: var(--gold-600); }
+.cloud-chip.error { background: var(--red-50); border-color: #f0b5b0; color: var(--red-700); }
+.cloud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+.cloud-chip.synced .cloud-dot { background: #16a34a; }
+.cloud-chip.syncing .cloud-dot { background: #d97706; }
+.cloud-chip.error .cloud-dot { background: #dc2626; }
+.cloud-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+.cloud-stat {
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.cloud-stat small { display: block; font-size: 11px; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+.cloud-stat strong { font-size: 13px; color: var(--ink); word-break: break-all; }
+.cloud-err-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--red-50);
+  border: 1px solid #f0b5b0;
+  color: var(--red-700);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.cloud-err-box a { color: var(--emerald-800); font-weight: 700; text-decoration: underline; }
+
 </style>
 <style id="print-style">
 #sh td[data-c="A21"]{font:bold 10pt "Times New Roman"!important}
@@ -1689,6 +1737,10 @@ table.lt td.actions button {
       </div>
       <div class="topbar-right">
         <span class="chip" id="topbar-date"></span>
+        <button type="button" class="chip cloud-chip" id="cloud-sync-btn" title="Firebase Cloud Sync">
+          <span class="cloud-dot" id="cloud-dot"></span>
+          <span id="cloud-sync-txt">Cloud Sign-In</span>
+        </button>
         <span class="chip role-admin" id="topbar-role">Admin</span>
         <button type="button" class="sm excel" id="quick-daily-xlsx">Daily Excel</button>
         <button type="button" class="sm primary" id="quick-new-xrf">+ New XRF</button>
@@ -2367,9 +2419,39 @@ table.lt td.actions button {
           </div>
           <div class="sec-checklist" id="sec-checklist"></div>
           <p style="margin:12px 0 0;font-size:11.5px;color:var(--ink-subtle)">
-            Note: This software runs 100% offline in your browser with zero external server uploads. Always keep periodic encrypted backups on a separate drive.
+            Note: Data is cached locally in this browser for speed and syncs live to Cloud Firestore (<code>sbah24-bec5c</code>) when signed in with your authorized Google account. Always keep periodic encrypted backups too.
           </p>
         </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px" id="cloud-sync-card">
+        <div class="card-head">
+          <div>
+            <h4>Cloud Sync (Firebase Firestore — Multi-PC)</h4>
+            <small>Automatically saves &amp; syncs XRF, Hallmarking, Expenses, Non-Pay, Audit Log &amp; Settings across PCs in real time</small>
+          </div>
+          <span class="badge warn" id="cloud-status-badge">Signed Out</span>
+        </div>
+        <div class="cloud-meta-grid">
+          <div class="cloud-stat">
+            <small>Google Account</small>
+            <strong id="cloud-account-email">Not signed in</strong>
+          </div>
+          <div class="cloud-stat">
+            <small>Last Synced</small>
+            <strong id="cloud-last-sync">Never</strong>
+          </div>
+          <div class="cloud-stat">
+            <small>Cloud Database</small>
+            <strong>sbah24-bec5c · asia-south1 (Mumbai)</strong>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="primary" id="cloud-btn-signin">Sign in with Google</button>
+          <button type="button" class="gold" id="cloud-btn-sync" hidden>Sync Now / Upload Local Data</button>
+          <button type="button" class="ghost" id="cloud-btn-signout" hidden>Sign Out</button>
+        </div>
+        <div id="cloud-err" class="cloud-err-box" role="alert" hidden></div>
       </div>
 
       <div class="grid-2" style="margin-bottom:18px">
@@ -3338,34 +3420,45 @@ const SBAH_XLSX = (() => {
 
   loadAllState();
 
+  let isApplyingRemote = false;
+  function notifyCloud(kind, data) {
+    try {
+      if (!isApplyingRemote && window.__SBAH_CLOUD__ && typeof window.__SBAH_CLOUD__.onLocalChange === 'function') {
+        window.__SBAH_CLOUD__.onLocalChange(kind, data);
+      }
+    } catch (e) {}
+  }
+
   function saveSec() {
-    try { localStorage.setItem(KEYS.SEC, JSON.stringify(SEC)); return true; }
+    try { localStorage.setItem(KEYS.SEC, JSON.stringify(SEC)); notifyCloud('sec', SEC); return true; }
     catch (e) { toast('Could not save security settings.', 'err'); return false; }
   }
   function saveCfg() {
-    try { localStorage.setItem(KEYS.CFG, JSON.stringify(CFG)); return true; }
+    try { localStorage.setItem(KEYS.CFG, JSON.stringify(CFG)); notifyCloud('settings', { fy: FY, defaultFee: CFG.defaultFee ?? 50 }); return true; }
     catch (e) { toast('Could not save configuration.', 'err'); return false; }
   }
   function storeXrf() {
     if (!ok) { toast('Local storage unavailable — saving disabled.', 'err'); return false; }
-    try { localStorage.setItem(KEYS.XRF, JSON.stringify(local)); return true; }
+    try { localStorage.setItem(KEYS.XRF, JSON.stringify(local)); notifyCloud('xrf', local); return true; }
     catch (e) { toast('Could not save XRF report.', 'err'); return false; }
   }
   function putX(n) {
     if (!xok) { toast('Saving is turned off.', 'err'); return false; }
-    try { localStorage.setItem(KEYS.EXP, JSON.stringify(n)); X = n; return true; }
+    try { localStorage.setItem(KEYS.EXP, JSON.stringify(n)); X = n; notifyCloud('expenses', X); return true; }
     catch (e) { toast('Could not save expense entry.', 'err'); return false; }
   }
   function putH(n) {
     if (!hok) { toast('Saving is turned off.', 'err'); return false; }
     try {
-      localStorage.setItem(KEYS.HM, JSON.stringify(n));
-      HM = {
+      const normalized = {
         rows: n.rows || [],
         free: [...new Set((n.free || []).map(up).filter(Boolean))],
         freeMeta: n.freeMeta || {},
         customRegs: n.customRegs || []
       };
+      localStorage.setItem(KEYS.HM, JSON.stringify(normalized));
+      HM = normalized;
+      notifyCloud('hm', HM);
       return true;
     } catch (e) { toast('Could not save hallmarking entry.', 'err'); return false; }
   }
@@ -3401,6 +3494,7 @@ const SBAH_XLSX = (() => {
       localStorage.setItem(KEYS.LOG, JSON.stringify(next));
       LOG = next;
       updateSidebarStatus();
+      notifyCloud('log', LOG);
       return true;
     } catch (e) {
       toast('Could not write audit log.', 'err');
@@ -6301,6 +6395,74 @@ const SBAH_XLSX = (() => {
   updateSidebarStatus();
   show('dashboard');
 
+  // Expose safe bridge for Firebase Auth + Firestore real-time cloud sync
+  window.__SBAH_BRIDGE__ = {
+    getState() {
+      return {
+        local: Array.isArray(local) ? local : [],
+        X: Array.isArray(X) ? X : [],
+        HM: HM || { rows: HSEED, free: [], freeMeta: {}, customRegs: [] },
+        HSEED: Array.isArray(HSEED) ? HSEED : [],
+        LOG: Array.isArray(LOG) ? LOG : [],
+        FY: typeof FY === 'string' ? FY : '',
+        CFG: CFG || { defaultFee: 50 },
+        SEC: SEC || {},
+        currentUser: currentUserName()
+      };
+    },
+    applyRemote(patch) {
+      if (!patch || typeof patch !== 'object') return;
+      isApplyingRemote = true;
+      try {
+        if (Array.isArray(patch.local)) {
+          local = patch.local;
+          try { localStorage.setItem(KEYS.XRF, JSON.stringify(local)); } catch (e) {}
+        }
+        if (Array.isArray(patch.X)) {
+          X = patch.X;
+          try { localStorage.setItem(KEYS.EXP, JSON.stringify(X)); } catch (e) {}
+        }
+        if (patch.HM && Array.isArray(patch.HM.rows)) {
+          HM = {
+            rows: patch.HM.rows,
+            free: [...new Set((patch.HM.free || []).map(up).filter(Boolean))],
+            freeMeta: (patch.HM.freeMeta && typeof patch.HM.freeMeta === 'object') ? patch.HM.freeMeta : {},
+            customRegs: Array.isArray(patch.HM.customRegs) ? patch.HM.customRegs : []
+          };
+          try { localStorage.setItem(KEYS.HM, JSON.stringify(HM)); } catch (e) {}
+        }
+        if (Array.isArray(patch.LOG)) {
+          LOG = patch.LOG;
+          try { localStorage.setItem(KEYS.LOG, JSON.stringify(LOG)); } catch (e) {}
+        }
+        if (typeof patch.FY === 'string') {
+          FY = patch.FY;
+          try { localStorage.setItem(KEYS.FY, FY); } catch (e) {}
+        }
+        if (patch.CFG && typeof patch.CFG === 'object') {
+          CFG = { ...CFG, ...patch.CFG };
+          try { localStorage.setItem(KEYS.CFG, JSON.stringify(CFG)); } catch (e) {}
+        }
+        if (patch.SEC && typeof patch.SEC === 'object') {
+          SEC = { ...SEC, ...patch.SEC };
+          if (!Array.isArray(SEC.staffUsers)) SEC.staffUsers = [];
+          if (!SEC.adminName) SEC.adminName = 'ADMIN';
+          try { localStorage.setItem(KEYS.SEC, JSON.stringify(SEC)); } catch (e) {}
+        }
+        if (!edit) {
+          if ($('no') && $('no').readOnly) $('no').value = nextNo();
+          if ($('fee')) $('fee').value = CFG.defaultFee ?? 50;
+        }
+        updateSidebarStatus();
+        renderCurrent();
+      } finally {
+        isApplyingRemote = false;
+      }
+    },
+    openSettings() { show('settings'); },
+    toast(msg, kind) { toast(msg, kind); }
+  };
+
   if (SEC.enabled && SEC.admin) {
     lockApp('manual');
   } else {
@@ -6310,14 +6472,30 @@ const SBAH_XLSX = (() => {
 
 </script>
   <script type="module">
-  // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    collection,
+    query,
+    where,
+    getDoc,
+    getDocs,
+    setDoc,
+    onSnapshot,
+    serverTimestamp,
+    writeBatch
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+
   const firebaseConfig = {
     apiKey: "AIzaSyDqrRGbAb5AZRMpdIAcbnN3oksM8KpYUrU",
     authDomain: "sbah24-bec5c.firebaseapp.com",
@@ -6328,9 +6506,644 @@ const SBAH_XLSX = (() => {
     measurementId: "G-BV4FC4WJ6F"
   };
 
-  // Initialize Firebase
+  
+  // Initialize Firebase (App, Analytics, Auth, Cloud Firestore)
   const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
+  try { getAnalytics(app); } catch (e) {}
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const OWNER_EMAIL = 'naveenkumar26jan1999@gmail.com';
+  const $id = id => document.getElementById(id);
+
+  // Structured Firestore error handler
+  function handleFirestoreError(error, operationType, path) {
+    const u = auth.currentUser;
+    const errInfo = {
+      error: error instanceof Error ? error.message : String(error),
+      operationType,
+      path,
+      authInfo: {
+        userId: u ? u.uid : null,
+        email: u ? u.email : null,
+        emailVerified: u ? u.emailVerified : null,
+        isAnonymous: u ? u.isAnonymous : null,
+        tenantId: u ? u.tenantId : null,
+        providerInfo: u && u.providerData
+          ? u.providerData.map(p => ({ providerId: p.providerId, email: p.email }))
+          : []
+      }
+    };
+    console.error('Firestore Error: ', JSON.stringify(errInfo));
+    return errInfo;
+  }
+
+  // Safe document ID helpers matching firestore.rules regex
+  const safeXrfId = r => String(r || '').trim().replace(/\//g, '__').replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 120);
+  const safeHmId = id => String(id ?? '').trim().replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 80);
+  const clipStr = (v, max) => String(v ?? '').slice(0, max);
+
+  function safeUpdatedBy() {
+    const b = window.__SBAH_BRIDGE__;
+    const u = auth.currentUser;
+    const raw = (b && b.getState().currentUser) || (u && u.email) || 'Owner';
+    return clipStr(raw, 120);
+  }
+
+  // Canonical HSEED map for minimal diff storage in Firestore
+  const hseedById = new Map();
+  const hseedJsonById = new Map();
+  function initHseedIndex() {
+    if (hseedById.size > 0) return;
+    const b = window.__SBAH_BRIDGE__;
+    const seed = (b && b.getState().HSEED) || [];
+    seed.forEach(row => {
+      if (row && row.id !== undefined && row.id !== null) {
+        const rid = safeHmId(row.id);
+        hseedById.set(rid, row);
+        hseedJsonById.set(rid, JSON.stringify(row));
+      }
+    });
+  }
+
+  // Runtime sync state
+  let currentUser = null;
+  let syncReady = false;
+  let unsubs = [];
+  let pendingTimers = {};
+  let cloudMeta = {}; // docId -> parsed data
+  let cloudXrf = new Map(); // docId -> { key, payloadJson, deleted }
+  let cloudHm = new Map();  // docId -> { rowId, payloadJson, deleted }
+  let lastMetaJson = { settings: '', sec: '', hm: '', expenses: '', log: '' };
+  let lastSyncAt = 0;
+
+  function setCloudUi(state, label, detailMsg, showOpenLink) {
+    const topBtn = $id('cloud-sync-btn');
+    const topTxt = $id('cloud-sync-txt');
+    const badge = $id('cloud-status-badge');
+    const emailEl = $id('cloud-account-email');
+    const lastEl = $id('cloud-last-sync');
+    const btnIn = $id('cloud-btn-signin');
+    const btnSync = $id('cloud-btn-sync');
+    const btnOut = $id('cloud-btn-signout');
+    const errBox = $id('cloud-err');
+
+    if (topBtn) {
+      topBtn.classList.remove('synced', 'syncing', 'error');
+      if (state === 'synced' || state === 'syncing' || state === 'error') topBtn.classList.add(state);
+    }
+    if (topTxt) topTxt.textContent = label;
+    if (badge) {
+      badge.className = 'badge ' + (state === 'synced' ? 'paid' : state === 'error' ? 'unpaid' : 'warn');
+      badge.textContent = label;
+    }
+    if (emailEl) emailEl.textContent = currentUser ? (currentUser.email || 'Signed in') : 'Not signed in';
+    if (lastEl) lastEl.textContent = lastSyncAt ? new Date(lastSyncAt).toLocaleString() : 'Never';
+    if (btnIn) btnIn.hidden = !!currentUser;
+    if (btnSync) btnSync.hidden = !currentUser;
+    if (btnOut) btnOut.hidden = !currentUser;
+
+    if (errBox) {
+      if (detailMsg) {
+        errBox.replaceChildren(document.createTextNode(detailMsg));
+        if (showOpenLink) {
+          errBox.appendChild(document.createTextNode(' '));
+          const a = document.createElement('a');
+          a.href = window.location.href;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'Open in Browser to Sign In';
+          errBox.appendChild(a);
+        }
+        errBox.hidden = false;
+      } else {
+        errBox.hidden = true;
+      }
+    }
+  }
+
+  function clearListeners() {
+    unsubs.forEach(fn => { try { fn(); } catch (e) {} });
+    unsubs = [];
+    Object.values(pendingTimers).forEach(t => clearTimeout(t));
+    pendingTimers = {};
+    syncReady = false;
+  }
+
+  function capArrayJson(arr, maxLen) {
+    let list = Array.isArray(arr) ? arr : [];
+    let str = JSON.stringify(list);
+    if (str.length <= maxLen) return str;
+    while (list.length > 10 && str.length > maxLen) {
+      list = list.slice(Math.floor(list.length * 0.2));
+      str = JSON.stringify(list);
+    }
+    if (str.length > maxLen) return '[]';
+    return str;
+  }
+
+  function buildHmRowsFromCloud() {
+    initHseedIndex();
+    const rowMap = new Map();
+    hseedById.forEach((row, rid) => rowMap.set(rid, row));
+    cloudHm.forEach((rec, rid) => {
+      if (!rec) return;
+      if (rec.deleted) {
+        rowMap.delete(rid);
+      } else if (rec.payloadJson) {
+        try {
+          const parsed = JSON.parse(rec.payloadJson);
+          if (parsed && parsed.id !== undefined) rowMap.set(rid, parsed);
+        } catch (e) {}
+      }
+    });
+    return [...rowMap.values()].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+  }
+
+  function buildXrfFromCloud() {
+    const out = [];
+    cloudXrf.forEach(rec => {
+      if (rec && !rec.deleted && rec.payloadJson) {
+        try {
+          const parsed = JSON.parse(rec.payloadJson);
+          if (parsed && typeof parsed.r === 'string') out.push(parsed);
+        } catch (e) {}
+      }
+    });
+    return out;
+  }
+
+  function applyCloudSnapshotToApp() {
+    const b = window.__SBAH_BRIDGE__;
+    if (!b) return;
+    const patch = {};
+    if (cloudXrf.size > 0 || cloudMeta.settings) {
+      patch.local = buildXrfFromCloud();
+    }
+    if (cloudMeta.hm || cloudHm.size > 0) {
+      let hmMeta = {};
+      if (cloudMeta.hm && cloudMeta.hm.payloadJson) {
+        try { hmMeta = JSON.parse(cloudMeta.hm.payloadJson) || {}; } catch (e) {}
+      }
+      patch.HM = {
+        rows: buildHmRowsFromCloud(),
+        free: Array.isArray(hmMeta.free) ? hmMeta.free : [],
+        freeMeta: (hmMeta.freeMeta && typeof hmMeta.freeMeta === 'object') ? hmMeta.freeMeta : {},
+        customRegs: Array.isArray(hmMeta.customRegs) ? hmMeta.customRegs : []
+      };
+    }
+    if (cloudMeta.expenses && cloudMeta.expenses.payloadJson) {
+      try {
+        const parsed = JSON.parse(cloudMeta.expenses.payloadJson);
+        if (Array.isArray(parsed)) patch.X = parsed;
+      } catch (e) {}
+    }
+    if (cloudMeta.log && cloudMeta.log.payloadJson) {
+      try {
+        const parsed = JSON.parse(cloudMeta.log.payloadJson);
+        if (Array.isArray(parsed)) patch.LOG = parsed;
+      } catch (e) {}
+    }
+    if (cloudMeta.settings) {
+      if (typeof cloudMeta.settings.fy === 'string') patch.FY = cloudMeta.settings.fy;
+      if (typeof cloudMeta.settings.defaultFee === 'number') patch.CFG = { defaultFee: cloudMeta.settings.defaultFee };
+    }
+    if (cloudMeta.sec && cloudMeta.sec.payloadJson) {
+      try {
+        const parsed = JSON.parse(cloudMeta.sec.payloadJson);
+        if (parsed && typeof parsed === 'object') patch.SEC = parsed;
+      } catch (e) {}
+    }
+    b.applyRemote(patch);
+  }
+
+  async function commitBatchOps(ops) {
+    if (!ops.length || !currentUser) return;
+    for (let i = 0; i < ops.length; i += 350) {
+      const batch = writeBatch(db);
+      ops.slice(i, i + 350).forEach(op => {
+        batch.set(op.ref, op.data);
+      });
+      await batch.commit();
+    }
+  }
+
+  function makeMetaDoc(payloadJson) {
+    return {
+      ownerId: currentUser.uid,
+      payloadJson,
+      updatedAt: serverTimestamp(),
+      updatedBy: safeUpdatedBy()
+    };
+  }
+
+  function collectLocalHmDiffOps(hmState, includeDeletes) {
+    initHseedIndex();
+    const ops = [];
+    const seenIds = new Set();
+    const rows = (hmState && Array.isArray(hmState.rows)) ? hmState.rows : [];
+    rows.forEach(row => {
+      if (!row || row.id === undefined || row.id === null) return;
+      const rid = safeHmId(row.id);
+      if (!rid || !/^[A-Za-z0-9_.:-]{1,80}$/.test(rid)) return;
+      seenIds.add(rid);
+      const json = JSON.stringify(row);
+      if (json.length > 20000) return;
+      const existingCloud = cloudHm.get(rid);
+      const seedJson = hseedJsonById.get(rid);
+      if (existingCloud) {
+        if (existingCloud.deleted || existingCloud.payloadJson !== json) {
+          const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          ops.push({ ref: doc(db, 'sbah_hm', rid), data });
+          cloudHm.set(rid, { rowId: rid, payloadJson: json, deleted: false });
+        }
+      } else if (seedJson !== json) {
+        const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        ops.push({ ref: doc(db, 'sbah_hm', rid), data });
+        cloudHm.set(rid, { rowId: rid, payloadJson: json, deleted: false });
+      }
+    });
+    if (includeDeletes) {
+      // Deleted HSEED rows
+      hseedById.forEach((_, rid) => {
+        if (!seenIds.has(rid)) {
+          const ex = cloudHm.get(rid);
+          if (!ex || !ex.deleted) {
+            const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+            ops.push({ ref: doc(db, 'sbah_hm', rid), data });
+            cloudHm.set(rid, { rowId: rid, payloadJson: '', deleted: true });
+          }
+        }
+      });
+      // Deleted custom cloud rows
+      cloudHm.forEach((rec, rid) => {
+        if (!seenIds.has(rid) && rec && !rec.deleted) {
+          const data = { ownerId: currentUser.uid, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          ops.push({ ref: doc(db, 'sbah_hm', rid), data });
+          cloudHm.set(rid, { rowId: rid, payloadJson: '', deleted: true });
+        }
+      });
+    }
+    return ops;
+  }
+
+  function collectLocalXrfDiffOps(localList, includeDeletes) {
+    const ops = [];
+    const seen = new Set();
+    (Array.isArray(localList) ? localList : []).forEach(rec => {
+      if (!rec || typeof rec.r !== 'string') return;
+      const id = safeXrfId(rec.r);
+      if (!id || !/^[A-Za-z0-9_.:-]{1,120}$/.test(id)) return;
+      seen.add(id);
+      const json = JSON.stringify(rec);
+      if (json.length > 20000) return;
+      const key = clipStr(rec.r, 100);
+      const ex = cloudXrf.get(id);
+      if (!ex || ex.deleted || ex.payloadJson !== json) {
+        const data = { ownerId: currentUser.uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        ops.push({ ref: doc(db, 'sbah_xrf', id), data });
+        cloudXrf.set(id, { key, payloadJson: json, deleted: false });
+      }
+    });
+    if (includeDeletes) {
+      cloudXrf.forEach((ex, id) => {
+        if (!seen.has(id) && ex && !ex.deleted) {
+          const data = { ownerId: currentUser.uid, key: clipStr(ex.key || id, 100), payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          ops.push({ ref: doc(db, 'sbah_xrf', id), data });
+          cloudXrf.set(id, { key: ex.key || id, payloadJson: '', deleted: true });
+        }
+      });
+    }
+    return ops;
+  }
+
+  async function pushAllLocalToCloud(forceOverwrite) {
+    if (!currentUser) return;
+    const b = window.__SBAH_BRIDGE__;
+    if (!b) return;
+    const st = b.getState();
+    setCloudUi('syncing', 'Syncing…', '');
+    try {
+      const ops = [];
+      const fyVal = clipStr(st.FY || '', 20);
+      const feeVal = Math.max(0, Math.min(1000000, Number(st.CFG && st.CFG.defaultFee) || 50));
+      ops.push({
+        ref: doc(db, 'sbah_meta', 'settings'),
+        data: { ownerId: currentUser.uid, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() }
+      });
+      const secJson = JSON.stringify(st.SEC || {});
+      if (secJson.length <= 95000) {
+        ops.push({ ref: doc(db, 'sbah_meta', 'sec'), data: makeMetaDoc(secJson) });
+        lastMetaJson.sec = secJson;
+      }
+      const hmMetaJson = JSON.stringify({
+        free: (st.HM && st.HM.free) || [],
+        freeMeta: (st.HM && st.HM.freeMeta) || {},
+        customRegs: (st.HM && st.HM.customRegs) || []
+      });
+      if (hmMetaJson.length <= 195000) {
+        ops.push({ ref: doc(db, 'sbah_meta', 'hm'), data: makeMetaDoc(hmMetaJson) });
+        lastMetaJson.hm = hmMetaJson;
+      }
+      const expJson = capArrayJson(st.X, 480000);
+      ops.push({ ref: doc(db, 'sbah_meta', 'expenses'), data: makeMetaDoc(expJson) });
+      lastMetaJson.expenses = expJson;
+      const logJson = capArrayJson(st.LOG, 450000);
+      ops.push({ ref: doc(db, 'sbah_meta', 'log'), data: makeMetaDoc(logJson) });
+      lastMetaJson.log = logJson;
+
+      ops.push(...collectLocalXrfDiffOps(st.local, !!forceOverwrite));
+      ops.push(...collectLocalHmDiffOps(st.HM, !!forceOverwrite));
+
+      await commitBatchOps(ops);
+      lastSyncAt = Date.now();
+      setCloudUi('synced', 'Synced', '');
+      b.toast('Local data synced to Cloud Firestore.', 'ok');
+    } catch (err) {
+      const info = handleFirestoreError(err, 'write', 'sbah_meta/xrf/hm');
+      setCloudUi('error', 'Sync Error', 'Cloud sync failed: ' + info.error);
+    }
+  }
+
+  async function initialSyncAndListen(user) {
+    currentUser = user;
+    initHseedIndex();
+    setCloudUi('syncing', 'Syncing…', '');
+    try {
+      const uid = user.uid;
+      const META_IDS = ['settings', 'sec', 'hm', 'expenses', 'log'];
+      const [metaSnaps, xrfSnap, hmSnap] = await Promise.all([
+        Promise.all(META_IDS.map(mid => getDoc(doc(db, 'sbah_meta', mid)))),
+        getDocs(query(collection(db, 'sbah_xrf'), where('ownerId', '==', uid))),
+        getDocs(query(collection(db, 'sbah_hm'), where('ownerId', '==', uid)))
+      ]);
+
+      cloudMeta = {};
+      META_IDS.forEach((mid, idx) => {
+        const snap = metaSnaps[idx];
+        if (snap && snap.exists()) cloudMeta[mid] = snap.data();
+      });
+      cloudXrf = new Map();
+      xrfSnap.forEach(d => { cloudXrf.set(d.id, d.data()); });
+      cloudHm = new Map();
+      hmSnap.forEach(d => { cloudHm.set(d.id, d.data()); });
+
+      const b = window.__SBAH_BRIDGE__;
+      const st = b ? b.getState() : null;
+
+      if (!cloudMeta.settings) {
+        // Brand-new Firestore DB: upload existing localStorage state immediately so nothing is lost
+        await pushAllLocalToCloud(true);
+      } else {
+        // Existing cloud DB: merge any strictly local-only XRF/HM rows not yet in cloud
+        const mergeOps = [];
+        if (st) {
+          (st.local || []).forEach(rec => {
+            if (!rec || typeof rec.r !== 'string') return;
+            const id = safeXrfId(rec.r);
+            if (id && !cloudXrf.has(id)) {
+              const json = JSON.stringify(rec);
+              if (json.length <= 20000) {
+                const key = clipStr(rec.r, 100);
+                mergeOps.push({
+                  ref: doc(db, 'sbah_xrf', id),
+                  data: { ownerId: uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() }
+                });
+                cloudXrf.set(id, { key, payloadJson: json, deleted: false });
+              }
+            }
+          });
+          (st.HM && Array.isArray(st.HM.rows) ? st.HM.rows : []).forEach(row => {
+            if (!row || row.id === undefined || row.id === null) return;
+            const rid = safeHmId(row.id);
+            const json = JSON.stringify(row);
+            if (rid && !cloudHm.has(rid) && hseedJsonById.get(rid) !== json && json.length <= 20000) {
+              mergeOps.push({
+                ref: doc(db, 'sbah_hm', rid),
+                data: { ownerId: uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() }
+              });
+              cloudHm.set(rid, { rowId: rid, payloadJson: json, deleted: false });
+            }
+          });
+          if (mergeOps.length) await commitBatchOps(mergeOps);
+        }
+
+        // Prime cached JSON strings to prevent echo writes
+        ['sec', 'hm', 'expenses', 'log'].forEach(k => {
+          lastMetaJson[k] = (cloudMeta[k] && cloudMeta[k].payloadJson) || '';
+        });
+        if (cloudMeta.settings) {
+          lastMetaJson.settings = JSON.stringify({ fy: cloudMeta.settings.fy || '', defaultFee: cloudMeta.settings.defaultFee ?? 50 });
+        }
+
+        // Apply merged cloud truth into the UI & localStorage
+        applyCloudSnapshotToApp();
+      }
+
+      lastSyncAt = Date.now();
+      syncReady = true;
+      setCloudUi('synced', 'Synced', '');
+
+      // Real-time listeners (gated inside authenticated owner session)
+      ['settings', 'sec', 'hm', 'expenses', 'log'].forEach(mid => {
+        unsubs.push(onSnapshot(
+          doc(db, 'sbah_meta', mid),
+          snap => {
+            if (snap.metadata.hasPendingWrites) return;
+            if (!snap.exists()) {
+              if (cloudMeta[mid]) {
+                delete cloudMeta[mid];
+                lastMetaJson[mid] = '';
+              }
+              return;
+            }
+            const data = snap.data();
+            cloudMeta[mid] = data;
+            if (mid === 'settings') {
+              lastMetaJson.settings = JSON.stringify({ fy: data.fy || '', defaultFee: data.defaultFee ?? 50 });
+            } else {
+              lastMetaJson[mid] = data.payloadJson || '';
+            }
+            lastSyncAt = Date.now();
+            applyCloudSnapshotToApp();
+            setCloudUi('synced', 'Synced', '');
+          },
+          err => {
+            const info = handleFirestoreError(err, 'get', 'sbah_meta/' + mid);
+            setCloudUi('error', 'Sync Error', 'Live sync interrupted: ' + info.error);
+          }
+        ));
+      });
+
+      unsubs.push(onSnapshot(
+        query(collection(db, 'sbah_xrf'), where('ownerId', '==', uid)),
+        snap => {
+          if (snap.metadata.hasPendingWrites) return;
+          let changed = false;
+          snap.docChanges().forEach(ch => {
+            if (ch.type === 'removed') cloudXrf.delete(ch.doc.id);
+            else cloudXrf.set(ch.doc.id, ch.doc.data());
+            changed = true;
+          });
+          if (changed) {
+            lastSyncAt = Date.now();
+            applyCloudSnapshotToApp();
+            setCloudUi('synced', 'Synced', '');
+          }
+        },
+        err => {
+          const info = handleFirestoreError(err, 'list', 'sbah_xrf');
+          setCloudUi('error', 'Sync Error', 'XRF live sync error: ' + info.error);
+        }
+      ));
+
+      unsubs.push(onSnapshot(
+        query(collection(db, 'sbah_hm'), where('ownerId', '==', uid)),
+        snap => {
+          if (snap.metadata.hasPendingWrites) return;
+          let changed = false;
+          snap.docChanges().forEach(ch => {
+            if (ch.type === 'removed') cloudHm.delete(ch.doc.id);
+            else cloudHm.set(ch.doc.id, ch.doc.data());
+            changed = true;
+          });
+          if (changed) {
+            lastSyncAt = Date.now();
+            applyCloudSnapshotToApp();
+            setCloudUi('synced', 'Synced', '');
+          }
+        },
+        err => {
+          const info = handleFirestoreError(err, 'list', 'sbah_hm');
+          setCloudUi('error', 'Sync Error', 'Hallmarking live sync error: ' + info.error);
+        }
+      ));
+    } catch (err) {
+      const info = handleFirestoreError(err, 'list', 'sbah_meta');
+      const isDenied = String(info.error).toLowerCase().includes('permission');
+      const msg = isDenied
+        ? `Access denied for ${user.email || 'this account'}. Please sign out and sign in with the authorized owner Google account (${OWNER_EMAIL}).`
+        : 'Could not connect to Cloud Firestore: ' + info.error;
+      setCloudUi('error', isDenied ? 'Access Denied' : 'Sync Error', msg);
+    }
+  }
+
+  async function pushLocalSlice(kind, data) {
+    if (!currentUser || !syncReady) return;
+    setCloudUi('syncing', 'Syncing…', '');
+    try {
+      if (kind === 'settings') {
+        const fyVal = clipStr(data && data.fy ? data.fy : '', 20);
+        const feeVal = Math.max(0, Math.min(1000000, Number(data && data.defaultFee) || 50));
+        const keyStr = JSON.stringify({ fy: fyVal, defaultFee: feeVal });
+        if (keyStr === lastMetaJson.settings) { setCloudUi('synced', 'Synced', ''); return; }
+        await setDoc(doc(db, 'sbah_meta', 'settings'), {
+          ownerId: currentUser.uid, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy()
+        });
+        lastMetaJson.settings = keyStr;
+      } else if (kind === 'sec') {
+        const secJson = JSON.stringify(data || {});
+        if (secJson.length > 95000 || secJson === lastMetaJson.sec) { setCloudUi('synced', 'Synced', ''); return; }
+        await setDoc(doc(db, 'sbah_meta', 'sec'), makeMetaDoc(secJson));
+        lastMetaJson.sec = secJson;
+      } else if (kind === 'expenses') {
+        const expJson = capArrayJson(data, 480000);
+        if (expJson === lastMetaJson.expenses) { setCloudUi('synced', 'Synced', ''); return; }
+        await setDoc(doc(db, 'sbah_meta', 'expenses'), makeMetaDoc(expJson));
+        lastMetaJson.expenses = expJson;
+      } else if (kind === 'log') {
+        const logJson = capArrayJson(data, 450000);
+        if (logJson === lastMetaJson.log) { setCloudUi('synced', 'Synced', ''); return; }
+        await setDoc(doc(db, 'sbah_meta', 'log'), makeMetaDoc(logJson));
+        lastMetaJson.log = logJson;
+      } else if (kind === 'xrf') {
+        const ops = collectLocalXrfDiffOps(data, true);
+        if (ops.length) await commitBatchOps(ops);
+      } else if (kind === 'hm') {
+        const ops = collectLocalHmDiffOps(data, true);
+        const hmMetaJson = JSON.stringify({
+          free: (data && data.free) || [],
+          freeMeta: (data && data.freeMeta) || {},
+          customRegs: (data && data.customRegs) || []
+        });
+        if (hmMetaJson.length <= 195000 && hmMetaJson !== lastMetaJson.hm) {
+          ops.push({ ref: doc(db, 'sbah_meta', 'hm'), data: makeMetaDoc(hmMetaJson) });
+          lastMetaJson.hm = hmMetaJson;
+        }
+        if (ops.length) await commitBatchOps(ops);
+      }
+      lastSyncAt = Date.now();
+      setCloudUi('synced', 'Synced', '');
+    } catch (err) {
+      const info = handleFirestoreError(err, 'write', kind);
+      setCloudUi('error', 'Sync Error', 'Could not save change to cloud: ' + info.error);
+    }
+  }
+
+  window.__SBAH_CLOUD__ = {
+    onLocalChange(kind, data) {
+      if (!currentUser || !syncReady) return;
+      if (pendingTimers[kind]) clearTimeout(pendingTimers[kind]);
+      const delay = (kind === 'log' || kind === 'expenses') ? 700 : 120;
+      pendingTimers[kind] = setTimeout(() => {
+        delete pendingTimers[kind];
+        pushLocalSlice(kind, data);
+      }, delay);
+    }
+  };
+
+  async function doGoogleSignIn() {
+    // Firebase Auth authorizes localhost (not 127.0.0.1)
+    const standaloneUrl = new URL(window.location.href);
+    if (standaloneUrl.hostname === '127.0.0.1') {
+      standaloneUrl.hostname = 'localhost';
+      window.location.replace(standaloneUrl.toString());
+      return;
+    }
+    if (window.self !== window.top) {
+      setCloudUi('error', 'Sign-In Required', 'Embedded preview blocks Google popups. Open this site in a normal browser tab to sign in.', true);
+      return;
+    }
+    setCloudUi('syncing', 'Signing in…', '');
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      const code = (err && err.code) || '';
+      const needsOpen = ['auth/popup-blocked', 'auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/unauthorized-domain'].includes(code);
+      const msg = code === 'auth/unauthorized-domain'
+        ? 'This domain is not yet authorized for Google Sign-In. Please open the live GitHub Pages URL.'
+        : 'Google Sign-In failed: ' + (err && err.message ? err.message : String(err));
+      setCloudUi('error', 'Sign-In Failed', msg, needsOpen);
+    }
+  }
+
+  // Wire UI buttons
+  const btnTop = $id('cloud-sync-btn');
+  if (btnTop) btnTop.onclick = () => {
+    if (!currentUser) doGoogleSignIn();
+    else if (window.__SBAH_BRIDGE__) window.__SBAH_BRIDGE__.openSettings();
+  };
+  const btnIn = $id('cloud-btn-signin');
+  if (btnIn) btnIn.onclick = doGoogleSignIn;
+  const btnSync = $id('cloud-btn-sync');
+  if (btnSync) btnSync.onclick = () => pushAllLocalToCloud(false);
+  const btnOut = $id('cloud-btn-signout');
+  if (btnOut) btnOut.onclick = async () => {
+    clearListeners();
+    await signOut(auth);
+  };
+
+  onAuthStateChanged(auth, user => {
+    clearListeners();
+    currentUser = user;
+    if (!user) {
+      setCloudUi('idle', 'Cloud Sign-In', '');
+      return;
+    }
+    initialSyncAndListen(user);
+  });
 </script>
 </body>
 </html>

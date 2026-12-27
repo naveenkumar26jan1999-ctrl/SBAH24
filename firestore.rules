@@ -1,0 +1,290 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Single-owner private business workspace for SBAH24 (Sri Balaji Assaying &
+// Hallmark Suite). All documents belong to the verified lab owner and are
+// scoped by `ownerId == request.auth.uid`.
+//
+// Collection: sbah_meta
+// Document ID: settings
+// Fields:
+//   - ownerId: string (required, immutable, 1..128) - Firebase Auth UID of the lab owner
+//   - fy: string (required, 0..20) - Financial year label (e.g. 26-27)
+//   - defaultFee: number (required, 0..1000000) - Default XRF fee in INR
+//   - updatedAt: timestamp (required, == request.time) - Server timestamp of last write
+//   - updatedBy: string (required, 0..120) - Display name or email of user who saved
+//
+// Collection: sbah_meta
+// Document ID: sec (payloadJson max 100000), hm (payloadJson max 200000),
+//              expenses (payloadJson max 500000), log (payloadJson max 500000)
+// Fields:
+//   - ownerId: string (required, immutable, 1..128) - Firebase Auth UID of the lab owner
+//   - payloadJson: string (required, 0..slice max) - Serialized JSON payload for slice
+//   - updatedAt: timestamp (required, == request.time) - Server timestamp of last write
+//   - updatedBy: string (required, 0..120) - Display name or email of user who saved
+//
+// Collection: sbah_xrf
+// Document ID: {docId} matching ^[A-Za-z0-9_.:-]{1,120}$
+// Fields:
+//   - ownerId: string (required, immutable, 1..128) - Firebase Auth UID of the lab owner
+//   - key: string (required, immutable, 1..100) - XRF report number (e.g. TEST/26-27/6023)
+//   - payloadJson: string (required, 0..20000) - Serialized XRF report JSON
+//   - deleted: bool (required) - Soft-delete tombstone for cross-device sync
+//   - updatedAt: timestamp (required, == request.time) - Server timestamp of last write
+//   - updatedBy: string (required, 0..120) - Display name or email of user who saved
+//
+// Collection: sbah_hm
+// Document ID: {docId} matching ^[A-Za-z0-9_.:-]{1,80}$
+// Fields:
+//   - ownerId: string (required, immutable, 1..128) - Firebase Auth UID of the lab owner
+//   - rowId: string (required, immutable, 1..80, == docId) - Hallmarking row ID
+//   - payloadJson: string (required, 0..20000) - Serialized Hallmarking row JSON
+//   - deleted: bool (required) - Soft-delete tombstone for cross-device sync
+//   - updatedAt: timestamp (required, == request.time) - Server timestamp of last write
+//   - updatedBy: string (required, 0..120) - Display name or email of user who saved
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// Principal `labOwner`: authenticated user with verified email matching the
+// single configured owner account AND `ownerId == request.auth.uid`.
+//
+// /sbah_meta/settings ->
+//   get:      labOwner (resource == null || resource.data.ownerId == request.auth.uid)
+//   list:     labOwner (resource.data.ownerId == request.auth.uid)
+//   create:   labOwner (request.resource.data.ownerId == request.auth.uid, isValidSettings)
+//   update:   labOwner (ownerId immutable, mutable: fy, defaultFee, updatedAt, updatedBy, isValidSettings)
+//   delete:   labOwner (resource.data.ownerId == request.auth.uid)
+//
+// /sbah_meta/sec, /sbah_meta/hm, /sbah_meta/expenses, /sbah_meta/log ->
+//   get:      labOwner (resource == null || resource.data.ownerId == request.auth.uid)
+//   list:     labOwner (resource.data.ownerId == request.auth.uid)
+//   create:   labOwner (request.resource.data.ownerId == request.auth.uid, isValidMetaPayload with per-doc max)
+//   update:   labOwner (ownerId immutable, mutable: payloadJson, updatedAt, updatedBy, isValidMetaPayload with per-doc max)
+//   delete:   labOwner (resource.data.ownerId == request.auth.uid)
+//
+// /sbah_xrf/{docId} ->
+//   get/list: labOwner (resource.data.ownerId == request.auth.uid; align client list with where('ownerId', '==', user.uid))
+//   create:   labOwner (valid docId regex, request.resource.data.ownerId == request.auth.uid, isValidXrfReport)
+//   update:   labOwner (valid docId regex, ownerId & key immutable, mutable: payloadJson, deleted, updatedAt, updatedBy, isValidXrfReport)
+//   delete:   labOwner (resource.data.ownerId == request.auth.uid)
+//
+// /sbah_hm/{docId} ->
+//   get/list: labOwner (resource.data.ownerId == request.auth.uid; align client list with where('ownerId', '==', user.uid))
+//   create:   labOwner (valid docId regex, rowId == docId, request.resource.data.ownerId == request.auth.uid, isValidHallmarkingRow)
+//   update:   labOwner (valid docId regex, ownerId & rowId immutable, rowId == docId, mutable: payloadJson, deleted, updatedAt, updatedBy, isValidHallmarkingRow)
+//   delete:   labOwner (resource.data.ownerId == request.auth.uid)
+//
+// /{document=**} ->
+//   read/write: denied
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isLabOwner() {
+      return isAuthenticated()
+        && request.auth.token.email == 'naveenkumar26jan1999@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOwnerId(ownerId) {
+      return isValidString(ownerId, 1, 128);
+    }
+
+    function isValidUpdatedBy(updatedBy) {
+      return isValidString(updatedBy, 0, 120);
+    }
+
+    function isValidServerTimestamp(ts) {
+      return ts is timestamp && ts == request.time;
+    }
+
+    function isValidXrfDocId(docId) {
+      return docId.matches('^[A-Za-z0-9_.:-]{1,120}$');
+    }
+
+    function isValidHmDocId(docId) {
+      return docId.matches('^[A-Za-z0-9_.:-]{1,80}$');
+    }
+
+    // ===============================================================
+    // Domain Validators (enforced on both create and update)
+    // ===============================================================
+
+    function isValidSettings(data) {
+      return hasRequiredFields(data, ['ownerId', 'fy', 'defaultFee', 'updatedAt', 'updatedBy'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'fy', 'defaultFee', 'updatedAt', 'updatedBy'])
+        && isValidOwnerId(data.ownerId)
+        && isValidString(data.fy, 0, 20)
+        && data.defaultFee is number
+        && data.defaultFee >= 0
+        && data.defaultFee <= 1000000
+        && isValidServerTimestamp(data.updatedAt)
+        && isValidUpdatedBy(data.updatedBy);
+    }
+
+    function isValidMetaPayload(data, maxPayloadLen) {
+      return hasRequiredFields(data, ['ownerId', 'payloadJson', 'updatedAt', 'updatedBy'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'payloadJson', 'updatedAt', 'updatedBy'])
+        && isValidOwnerId(data.ownerId)
+        && isValidString(data.payloadJson, 0, maxPayloadLen)
+        && isValidServerTimestamp(data.updatedAt)
+        && isValidUpdatedBy(data.updatedBy);
+    }
+
+    function isValidXrfReport(data) {
+      return hasRequiredFields(data, ['ownerId', 'key', 'payloadJson', 'deleted', 'updatedAt', 'updatedBy'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'key', 'payloadJson', 'deleted', 'updatedAt', 'updatedBy'])
+        && isValidOwnerId(data.ownerId)
+        && isValidString(data.key, 1, 100)
+        && isValidString(data.payloadJson, 0, 20000)
+        && data.deleted is bool
+        && isValidServerTimestamp(data.updatedAt)
+        && isValidUpdatedBy(data.updatedBy);
+    }
+
+    function isValidHallmarkingRow(data, docId) {
+      return hasRequiredFields(data, ['ownerId', 'rowId', 'payloadJson', 'deleted', 'updatedAt', 'updatedBy'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'rowId', 'payloadJson', 'deleted', 'updatedAt', 'updatedBy'])
+        && isValidOwnerId(data.ownerId)
+        && isValidString(data.rowId, 1, 80)
+        && data.rowId == docId
+        && isValidString(data.payloadJson, 0, 20000)
+        && data.deleted is bool
+        && isValidServerTimestamp(data.updatedAt)
+        && isValidUpdatedBy(data.updatedBy);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /sbah_meta/settings {
+      allow get: if isLabOwner() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSettings(request.resource.data);
+      allow update: if isLabOwner()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidSettings(request.resource.data);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sbah_meta/sec {
+      allow get: if isLabOwner() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidMetaPayload(request.resource.data, 100000);
+      allow update: if isLabOwner()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidMetaPayload(request.resource.data, 100000);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sbah_meta/hm {
+      allow get: if isLabOwner() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidMetaPayload(request.resource.data, 200000);
+      allow update: if isLabOwner()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidMetaPayload(request.resource.data, 200000);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sbah_meta/expenses {
+      allow get: if isLabOwner() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidMetaPayload(request.resource.data, 500000);
+      allow update: if isLabOwner()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidMetaPayload(request.resource.data, 500000);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sbah_meta/log {
+      allow get: if isLabOwner() && (resource == null || resource.data.ownerId == request.auth.uid);
+      allow list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidMetaPayload(request.resource.data, 500000);
+      allow update: if isLabOwner()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidMetaPayload(request.resource.data, 500000);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sbah_xrf/{docId} {
+      allow get, list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && isValidXrfDocId(docId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidXrfReport(request.resource.data);
+      allow update: if isLabOwner()
+        && isValidXrfDocId(docId)
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'key'])
+        && isValidXrfReport(request.resource.data);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sbah_hm/{docId} {
+      allow get, list: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+      allow create: if isLabOwner()
+        && isValidHmDocId(docId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidHallmarkingRow(request.resource.data, docId);
+      allow update: if isLabOwner()
+        && isValidHmDocId(docId)
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'rowId'])
+        && isValidHallmarkingRow(request.resource.data, docId);
+      allow delete: if isLabOwner() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

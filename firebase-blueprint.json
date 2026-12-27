@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "SettingsDoc": {
+      "title": "Lab Settings",
+      "description": "Financial year and default XRF fee configuration for SBAH24.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the lab owner.",
+          "maxLength": 128
+        },
+        "fy": {
+          "type": "string",
+          "description": "Financial year label (e.g. 26-27).",
+          "maxLength": 20
+        },
+        "defaultFee": {
+          "type": "number",
+          "description": "Default XRF fee in INR."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Display name or email of user who saved.",
+          "maxLength": 120
+        }
+      },
+      "required": ["ownerId", "fy", "defaultFee", "updatedAt", "updatedBy"]
+    },
+    "MetaPayloadDoc": {
+      "title": "Serialized Workspace State",
+      "description": "Serialized JSON state for compact workspace slices (sec, hm metadata, expenses, recent audit log).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the lab owner.",
+          "maxLength": 128
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized JSON payload for this slice.",
+          "maxLength": 500000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Display name or email of user who saved.",
+          "maxLength": 120
+        }
+      },
+      "required": ["ownerId", "payloadJson", "updatedAt", "updatedBy"]
+    },
+    "XrfReportDoc": {
+      "title": "XRF Report Record",
+      "description": "Individual added or modified XRF lab report record with soft-delete support.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the lab owner.",
+          "maxLength": 128
+        },
+        "key": {
+          "type": "string",
+          "description": "XRF report number (e.g. TEST/26-27/6023).",
+          "maxLength": 100
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized XRF report object JSON.",
+          "maxLength": 20000
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-delete flag for cross-device deletion sync."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Display name or email of user who saved.",
+          "maxLength": 120
+        }
+      },
+      "required": ["ownerId", "key", "payloadJson", "deleted", "updatedAt", "updatedBy"]
+    },
+    "HallmarkingRowDoc": {
+      "title": "Hallmarking Register Row",
+      "description": "Individual added or modified Hallmarking entry relative to embedded HSEED.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the lab owner.",
+          "maxLength": 128
+        },
+        "rowId": {
+          "type": "string",
+          "description": "Stringified numeric or unique ID of the Hallmarking row.",
+          "maxLength": 80
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized Hallmarking row JSON.",
+          "maxLength": 20000
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-delete flag for cross-device deletion sync."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Display name or email of user who saved.",
+          "maxLength": 120
+        }
+      },
+      "required": ["ownerId", "rowId", "payloadJson", "deleted", "updatedAt", "updatedBy"]
+    }
+  },
+  "firestore": {
+    "/sbah_meta/settings": {
+      "schema": "SettingsDoc",
+      "description": "Lab FY and default XRF fee settings."
+    },
+    "/sbah_meta/sec": {
+      "schema": "MetaPayloadDoc",
+      "description": "Local PIN lock and staff user account configuration (PBKDF2 hashes)."
+    },
+    "/sbah_meta/hm": {
+      "schema": "MetaPayloadDoc",
+      "description": "Hallmarking metadata: non-payment customers (free, freeMeta) and custom registers."
+    },
+    "/sbah_meta/expenses": {
+      "schema": "MetaPayloadDoc",
+      "description": "Expenses and staff advance entries array."
+    },
+    "/sbah_meta/log": {
+      "schema": "MetaPayloadDoc",
+      "description": "Latest tamper-evident audit log entries (up to 400 entries)."
+    },
+    "/sbah_xrf/{docId}": {
+      "schema": "XrfReportDoc",
+      "description": "Individual added or modified XRF lab reports synced across devices."
+    },
+    "/sbah_hm/{docId}": {
+      "schema": "HallmarkingRowDoc",
+      "description": "Individual added or modified Hallmarking rows synced across devices."
+    }
+  }
+}
