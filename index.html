@@ -1704,15 +1704,54 @@ table.lt td.actions button {
   text-align: right;
   white-space: nowrap;
 }
+.pay-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.pay-pill-card {
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--emerald-600);
+  border-radius: var(--radius-md);
+}
+.pay-pill-card.upi { border-top-color: #2f3f7d; background: linear-gradient(180deg, #f4f6fc, #fff 60%); }
+.pay-pill-card.bank { border-top-color: #0b4db3; }
+.pay-pill-card.cash { border-top-color: var(--emerald-600); background: linear-gradient(180deg, var(--emerald-50), #fff 60%); }
+.pay-pill-card.owner { border-top-color: var(--gold-500); background: linear-gradient(180deg, var(--gold-50), #fff 60%); }
+.pay-pill-card small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--ink-subtle);
+  margin-bottom: 2px;
+}
+.pay-pill-card strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pay-pill-card.upi strong { color: #2f3f7d; }
+.pay-pill-card.bank strong { color: #0b4db3; }
+.pay-pill-card.cash strong { color: var(--emerald-700); }
+.pay-pill-card.owner strong { color: var(--gold-600); }
+.pay-pill-card span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
 
 </style>
 <style id="print-style">
 #sh td[data-c="A21"]{font:bold 10pt "Times New Roman"!important}
-#sh td[data-c="E7"],#sh td[data-c="G7"]{color:#0b4db3!important;background:#e8f1ff!important;font-weight:700!important}
-#sh td[data-c="G7"]{font-size:12.5pt!important;border-bottom:2px solid #0b4db3!important}
-#sh td[data-c="E17"],#sh td[data-c="A18"],#sh td[data-c="A19"],#sh td[data-c="B19"],#sh td[data-c="C19"]{color:#b42318!important;background:#fef0ee!important;font-weight:700!important}
-#sh td[data-c="E17"]{font-size:11.5pt!important;border-bottom:2px solid #b42318!important}
-#sh td[data-c="B19"]{font-size:13pt!important;border:2px solid #b42318!important}
+#sh td[data-c="G7"],#sh td[data-c="B19"]{background:#d9ead3!important;color:#000!important;font-weight:700!important}
 #pg{display:none;width:210mm;min-height:296mm;box-sizing:border-box;padding:.75in .2in .75in 1.02in;background:#fff;color:#000}
 #sh{position:relative;width:617px}
 #sh table{border-collapse:collapse;table-layout:fixed;width:617px;background:#fff;font-family:"Times New Roman",serif}
@@ -1797,6 +1836,10 @@ table.lt td.actions button {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
       <span>Audit &amp; History</span>
     </button>
+    <button type="button" class="nav-btn" data-t="wallet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Cash &amp; UPI Wallet</span>
+    </button>
     <button type="button" class="nav-btn" data-t="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Security &amp; Settings</span>
@@ -1860,6 +1903,7 @@ table.lt td.actions button {
       </div>
       <div class="kpi-grid" id="dash-kpis"></div>
       <div class="wt-strip" id="dash-xrf-wt-bar"></div>
+      <div class="pay-strip" id="dash-pay-bar"></div>
       <div class="grid-2" style="margin-bottom:18px">
         <div class="card">
           <div class="card-head">
@@ -2212,6 +2256,7 @@ table.lt td.actions button {
         </div>
 
         <div class="kpi-grid" id="dsum"></div>
+        <div class="pay-strip" id="d-pay-bar"></div>
 
         <div class="card" style="margin-bottom:16px">
           <div class="card-head">
@@ -2275,6 +2320,7 @@ table.lt td.actions button {
         </div>
 
         <div class="kpi-grid" id="msum"></div>
+        <div class="pay-strip" id="m-pay-bar"></div>
 
         <div class="grid-2" style="margin-bottom:16px">
           <div class="card">
@@ -2448,6 +2494,96 @@ table.lt td.actions button {
     </section>
 
     <!-- ====== 9. SECURITY & SETTINGS ====== -->
+    <!-- ====== 8B. CASH, UPI & OWNER WALLET ====== -->
+    <section id="wallet" class="tab" hidden>
+      <div class="section-head">
+        <div>
+          <h3>Cash, UPI &amp; Owner Handover</h3>
+          <p>Track Cash / UPI / Bank collections, withdraw UPI to Hand Cash, and record cash given to Owner with dates.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="cw-scope" style="width:auto">
+            <option value="all">All Time</option>
+            <option value="month">Selected Month</option>
+          </select>
+          <input type="month" id="cw-mo" style="width:auto">
+          <button type="button" class="excel sm" id="cw-dl-xlsx">Export Wallet (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="cw-kpis" style="margin-bottom:18px"></div>
+
+      <div class="grid-2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h4>Withdraw UPI → Hand Cash</h4>
+              <small>Moves withdrawn amount from UPI Balance into Hand Cash</small>
+            </div>
+            <button type="button" class="sm ghost" id="cw-fill-upi">Fill Full UPI</button>
+          </div>
+          <div class="grid-form-2" style="margin-bottom:12px">
+            <label class="fld">Withdrawal Date<input type="date" id="cw-wd"></label>
+            <label class="fld">Amount (Rs)<input type="number" id="cw-wv" min="1" step="0.5" placeholder="e.g. 2000"></label>
+          </div>
+          <label class="fld" style="margin-bottom:12px">Note / Reference
+            <input id="cw-wn" placeholder="e.g. Withdrawn from GPay / Bank to Hand Cash">
+          </label>
+          <button type="button" class="indigo" id="cw-w-btn">Withdraw UPI to Hand Cash</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h4>Give Cash to Owner</h4>
+              <small>Deducts from Hand Cash / UPI / Bank and logs exact handover date</small>
+            </div>
+            <button type="button" class="sm ghost" id="cw-fill-cash">Fill Hand Cash</button>
+          </div>
+          <div class="grid-form-3" style="margin-bottom:12px">
+            <label class="fld">Handover Date<input type="date" id="cw-od"></label>
+            <label class="fld">Amount (Rs)<input type="number" id="cw-ov" min="1" step="0.5" placeholder="e.g. 15000"></label>
+            <label class="fld">Paid From
+              <select id="cw-osrc">
+                <option value="cash">Hand Cash</option>
+                <option value="upi">UPI</option>
+                <option value="bank">Bank</option>
+              </select>
+            </label>
+          </div>
+          <label class="fld" style="margin-bottom:12px">Note / Remarks
+            <input id="cw-on" placeholder="e.g. Month-end handover to Owner">
+          </label>
+          <button type="button" class="gold" id="cw-o-btn">Record Handover to Owner</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-head">
+            <h4>Given to Owner History</h4>
+            <span class="badge gold" id="cw-o-cnt"></span>
+          </div>
+          <div class="tbl-wrap" id="cw-o-tbl"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h4>UPI Withdrawn → Hand Cash History</h4>
+            <span class="badge reg" id="cw-w-cnt"></span>
+          </div>
+          <div class="tbl-wrap" id="cw-w-tbl"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h4>Date-wise Cash / UPI / Bank Summary</h4>
+          <small>Collections, UPI withdrawals, and Owner handovers by date</small>
+        </div>
+        <div class="tbl-wrap" id="cw-day-tbl"></div>
+      </div>
+    </section>
+
     <section id="settings" class="tab" hidden>
       <div class="section-head">
         <div>
@@ -4267,6 +4403,20 @@ const SBAH_XLSX = (() => {
 
   // ====== Combined Metrics Engine (Shared by Dashboard, Reports & Excel!) ======
   function computeCombinedForRecords(xrfList, hmList, expList) {
+    const normPm = pm => {
+      const v = up(pm || '');
+      if (v === 'UPI') return 'UPI';
+      if (v === 'BANK') return 'Bank';
+      return 'Cash';
+    };
+    let cashPaid = 0, upiPaid = 0, bankPaid = 0;
+    const addPm = (pm, amt) => {
+      const m = normPm(pm);
+      if (m === 'UPI') upiPaid = round2(upiPaid + amt);
+      else if (m === 'Bank') bankPaid = round2(bankPaid + amt);
+      else cashPaid = round2(cashPaid + amt);
+    };
+
     const empty = () => ({ count: 0, gold: 0, silver: 0, pcs: 0, paid: 0, due: 0, free: 0, legacy: 0 });
     const xrfStat = empty();
     xrfList.forEach(r => {
@@ -4275,7 +4425,7 @@ const SBAH_XLSX = (() => {
       const st = xrfStatus(r);
       const f = xrfFee(r);
       if (st === 'free') xrfStat.free = round2(xrfStat.free + f);
-      else if (st === 'paid') xrfStat.paid = round2(xrfStat.paid + f);
+      else if (st === 'paid') { xrfStat.paid = round2(xrfStat.paid + f); addPm(r.pm, f); }
       else if (st === 'unpaid') xrfStat.due = round2(xrfStat.due + f);
       else xrfStat.legacy++;
     });
@@ -4294,18 +4444,26 @@ const SBAH_XLSX = (() => {
       const q = Number(x.q) || 0;
       s.count++; s.pcs += q; hmTotal.count++; hmTotal.pcs += q;
       if (st === 'free') { s.free = round2(s.free + a); hmTotal.free = round2(hmTotal.free + a); }
-      else if (st === 'paid') { s.paid = round2(s.paid + a); hmTotal.paid = round2(hmTotal.paid + a); }
+      else if (st === 'paid') { s.paid = round2(s.paid + a); hmTotal.paid = round2(hmTotal.paid + a); addPm(x.pm, a); }
       else { s.due = round2(s.due + a); hmTotal.due = round2(hmTotal.due + a); }
     });
 
     const expSum = round2(expList.filter(x => x.k === 'e').reduce((s, x) => s + (Number(x.v) || 0), 0));
     const advGiven = round2(expList.filter(x => x.k === 'a').reduce((s, x) => s + (Number(x.v) || 0), 0));
     const advRet = round2(expList.filter(x => x.k === 'r').reduce((s, x) => s + (Number(x.v) || 0), 0));
+    const upiWithdrawn = round2(expList.filter(x => x.k === 'w').reduce((s, x) => s + (Number(x.v) || 0), 0));
+    const ownerCash = round2(expList.filter(x => x.k === 'o' && (x.src || 'cash') === 'cash').reduce((s, x) => s + (Number(x.v) || 0), 0));
+    const ownerUpi = round2(expList.filter(x => x.k === 'o' && x.src === 'upi').reduce((s, x) => s + (Number(x.v) || 0), 0));
+    const ownerBank = round2(expList.filter(x => x.k === 'o' && x.src === 'bank').reduce((s, x) => s + (Number(x.v) || 0), 0));
+    const ownerTotal = round2(ownerCash + ownerUpi + ownerBank);
 
     const combinedPaid = round2(xrfStat.paid + hmTotal.paid);
     const combinedDue = round2(xrfStat.due + hmTotal.due);
     const combinedFree = round2(xrfStat.free + hmTotal.free);
-    const netCash = round2(combinedPaid - expSum - advGiven + advRet);
+    const handCash = round2(cashPaid + upiWithdrawn - expSum - advGiven + advRet - ownerCash);
+    const upiBal = round2(upiPaid - upiWithdrawn - ownerUpi);
+    const bankBal = round2(bankPaid - ownerBank);
+    const netCash = round2(combinedPaid - expSum - advGiven + advRet - ownerTotal);
 
     return {
       xrfStat,
@@ -4314,6 +4472,17 @@ const SBAH_XLSX = (() => {
       expSum,
       advGiven,
       advRet,
+      cashPaid,
+      upiPaid,
+      bankPaid,
+      upiWithdrawn,
+      ownerCash,
+      ownerUpi,
+      ownerBank,
+      ownerTotal,
+      handCash,
+      upiBal,
+      bankBal,
       combinedPaid,
       combinedDue,
       combinedFree,
@@ -4507,7 +4676,7 @@ const SBAH_XLSX = (() => {
     const t = makeTitleRows(name, subtitle, cols.length);
     const rows = [...t.rows, [cx('Date', S.HEADER), cx('Type', S.HEADER), cx('Purpose / Name', S.HEADER), cx('Amount (Rs)', S.HEADER_NUM), cx('Direction', S.HEADER)]];
     let totExp = 0, totAdvG = 0, totAdvR = 0;
-    expList.forEach((x, idx) => {
+    expList.filter(x => x.k === 'e' || x.k === 'a' || x.k === 'r').forEach((x, idx) => {
       const z = idx % 2 === 1;
       const lbl = x.k === 'e' ? 'Expense' : x.k === 'a' ? 'Advance Given' : 'Advance Returned';
       if (x.k === 'e') totExp += Number(x.v) || 0;
@@ -4530,7 +4699,7 @@ const SBAH_XLSX = (() => {
       rows.push([cx('ADVANCE BALANCE BY PERSON (ALL MONTHS)', S.SECTION), cx('', S.SECTION), cx('', S.SECTION), cx('', S.SECTION), cx('', S.SECTION)]);
       rows.push([cx('Person Name', S.HEADER), cx('Total Given', S.HEADER_NUM), cx('Total Returned', S.HEADER_NUM), cx('Balance Due', S.HEADER_NUM), cx('Status', S.HEADER)]);
       const pMap = new Map();
-      X.filter(x => x.k !== 'e').forEach(x => {
+      X.filter(x => x.k === 'a' || x.k === 'r').forEach(x => {
         const n = up(x.n);
         const v = pMap.get(n) || [0, 0];
         v[x.k === 'r' ? 1 : 0] += Number(x.v) || 0;
@@ -4640,7 +4809,16 @@ const SBAH_XLSX = (() => {
     rows.push([cx('Less: Expenses', S.BOLD_TEXT), cn(comb.expSum, S.UNPAID_CURR)]);
     rows.push([cx('Less: Advances Given', S.BOLD_TEXT), cn(comb.advGiven, S.UNPAID_CURR)]);
     rows.push([cx('Add: Advances Returned', S.BOLD_TEXT), cn(comb.advRet, S.PAID_CURR)]);
-    rows.push([cx('NET CASH IN HAND', S.TOT_TEXT), cn(comb.netCash, S.TOT_CURR)]);
+    rows.push([cx('Less: Given to Owner', S.BOLD_TEXT), cn(comb.ownerTotal, S.UNPAID_CURR)]);
+    rows.push([cx('NET REMAINING (ALL MODES)', S.TOT_TEXT), cn(comb.netCash, S.TOT_CURR)]);
+    rows.push([]);
+    const pmSec = rows.length + 1;
+    rows.push([cx('PAYMENT MODE & WALLET BREAKDOWN (CASH / UPI / BANK)', S.SECTION), ...Array(6).fill(cx('', S.SECTION))]);
+    merges.push(`A${pmSec}:G${pmSec}`);
+    rows.push([cx('Cash Collected', S.BOLD_TEXT), cn(comb.cashPaid, S.PAID_CURR), cx('', S.TEXT), cx('Add: UPI Withdrawn → Cash', S.BOLD_TEXT), cn(comb.upiWithdrawn, S.PAID_CURR)]);
+    rows.push([cx('UPI Received', S.BOLD_TEXT), cn(comb.upiPaid, S.FREE_CURR), cx('', S.TEXT), cx('UPI Balance (Remaining)', S.BOLD_TEXT), cn(comb.upiBal, S.FREE_CURR)]);
+    rows.push([cx('Bank Received', S.BOLD_TEXT), cn(comb.bankPaid, S.CURR), cx('', S.TEXT), cx('Bank Balance (Remaining)', S.BOLD_TEXT), cn(comb.bankBal, S.CURR)]);
+    rows.push([cx('Hand Cash Available', S.TOT_TEXT), cn(comb.handCash, S.TOT_CURR), cx('', S.TEXT), cx('Given to Owner Total', S.TOT_TEXT), cn(comb.ownerTotal, S.TOT_CURR)]);
 
     if (comb.xrfStat.legacy > 0) {
       rows.push([]);
@@ -4809,6 +4987,36 @@ const SBAH_XLSX = (() => {
       el('div', { class: 'wt-card all' },
         el('div', {}, el('small', { text: 'Total XRF Weight (All)' }), el('strong', { text: fmtWt(allXrfWt) })),
         el('div', { class: 'wt-cnt', text: `${allX.length} total report(s)` })
+      )
+    );
+
+    const allComb = computeCombinedForRecords(allX, HM.rows, X);
+    const ownerAll = X.filter(x => x.k === 'o').sort((a, b) => b.d.localeCompare(a.d));
+    $('dash-pay-bar').replaceChildren(
+      el('div', { class: 'pay-pill-card upi', style: 'cursor:pointer', onclick: () => show('wallet') },
+        el('small', { text: `UPI Received (${monthLabel(mo)})` }),
+        el('strong', { text: rs(mc.upiPaid) }),
+        el('span', { text: `Today: ${rs(tc.upiPaid)} · UPI Bal: ${rs(allComb.upiBal)}` })
+      ),
+      el('div', { class: 'pay-pill-card cash', style: 'cursor:pointer', onclick: () => show('wallet') },
+        el('small', { text: `Cash Received (${monthLabel(mo)})` }),
+        el('strong', { text: rs(mc.cashPaid) }),
+        el('span', { text: `Today: ${rs(tc.cashPaid)} · UPI→Cash: ${rs(mc.upiWithdrawn)}` })
+      ),
+      el('div', { class: 'pay-pill-card bank', style: 'cursor:pointer', onclick: () => show('wallet') },
+        el('small', { text: `Bank Received (${monthLabel(mo)})` }),
+        el('strong', { text: rs(mc.bankPaid) }),
+        el('span', { text: `Today: ${rs(tc.bankPaid)} · Bank Bal: ${rs(allComb.bankBal)}` })
+      ),
+      el('div', { class: 'pay-pill-card cash', style: 'cursor:pointer', onclick: () => show('wallet') },
+        el('small', { text: 'Hand Cash Available (Live)' }),
+        el('strong', { text: rs(allComb.handCash) }),
+        el('span', { text: 'After exp, adv & owner handover' })
+      ),
+      el('div', { class: 'pay-pill-card owner', style: 'cursor:pointer', onclick: () => show('wallet') },
+        el('small', { text: 'Given to Owner (All)' }),
+        el('strong', { text: rs(allComb.ownerTotal) }),
+        el('span', { text: ownerAll.length ? `Last: ${dmy(ownerAll[0].d)} (${ownerAll.length}x)` : 'No handovers yet' })
       )
     );
 
@@ -5741,8 +5949,16 @@ const SBAH_XLSX = (() => {
       ['Combined Unpaid', rs(c.combinedDue), `XRF ${rs(c.xrfStat.due)} + HM ${rs(c.hmTotal.due)}`, c.combinedDue > 0 ? 'red' : ''],
       ['Combined Non-Pay', rs(c.combinedFree), `XRF ${rs(c.xrfStat.free)} + HM ${rs(c.hmTotal.free)}`, 'indigo'],
       ['Activity', `${xList.length} + ${hList.length}`, `${fmtWt(sumXrfWeight(xList))} XRF · ${c.hmTotal.pcs} HM pcs`, 'gold'],
-      ['Net Cash (Date)', rs(c.netCash), `Exp ${rs(c.expSum)} · Adv ${rs(c.advGiven - c.advRet)}`, '']
+      ['Net Cash (Date)', rs(c.netCash), `Exp ${rs(c.expSum)} · Owner ${rs(c.ownerTotal)}`, '']
     ]);
+
+    $('d-pay-bar').replaceChildren(
+      el('div', { class: 'pay-pill-card cash' }, el('small', { text: 'Cash Received' }), el('strong', { text: rs(c.cashPaid) }), el('span', { text: 'Direct cash' })),
+      el('div', { class: 'pay-pill-card upi' }, el('small', { text: 'UPI Received' }), el('strong', { text: rs(c.upiPaid) }), el('span', { text: `Withdrawn: ${rs(c.upiWithdrawn)}` })),
+      el('div', { class: 'pay-pill-card bank' }, el('small', { text: 'Bank Received' }), el('strong', { text: rs(c.bankPaid) }), el('span', { text: 'Bank transfers' })),
+      el('div', { class: 'pay-pill-card owner' }, el('small', { text: 'Given to Owner' }), el('strong', { text: rs(c.ownerTotal) }), el('span', { text: 'Selected date' })),
+      el('div', { class: 'pay-pill-card cash' }, el('small', { text: 'Hand Cash (Date)' }), el('strong', { text: rs(c.handCash) }), el('span', { text: 'Cash+UPI WD-Exp-Adv-Owner' }))
+    );
 
     const deptRows = [
       ['XRF Lab Reports', xList.length, '-', rs(c.xrfStat.paid), c.xrfStat.due > 0 ? el('span', { class: 'text-red', text: rs(c.xrfStat.due) }) : rs(0), c.xrfStat.free > 0 ? el('span', { class: 'text-indigo', text: rs(c.xrfStat.free) }) : rs(0), rs(c.xrfStat.paid + c.xrfStat.due + c.xrfStat.free)],
@@ -5833,8 +6049,16 @@ const SBAH_XLSX = (() => {
       ['Combined Unpaid', rs(c.combinedDue), `XRF ${rs(c.xrfStat.due)} + HM ${rs(c.hmTotal.due)}`, c.combinedDue > 0 ? 'red' : ''],
       ['Combined Non-Pay', rs(c.combinedFree), `Excluded from dues & sales`, 'indigo'],
       ['Total Volume', `${xList.length} XRF`, `${fmtWt(sumXrfWeight(xList))} · ${c.hmTotal.pcs.toLocaleString('en-IN')} HM pcs`, 'gold'],
-      ['Net Cash (Month)', rs(c.netCash), `Exp ${rs(c.expSum)}`, '']
+      ['Net Cash (Month)', rs(c.netCash), `Exp ${rs(c.expSum)} · Owner ${rs(c.ownerTotal)}`, '']
     ]);
+
+    $('m-pay-bar').replaceChildren(
+      el('div', { class: 'pay-pill-card cash' }, el('small', { text: 'Cash Received' }), el('strong', { text: rs(c.cashPaid) }), el('span', { text: 'Direct cash' })),
+      el('div', { class: 'pay-pill-card upi' }, el('small', { text: 'UPI Received' }), el('strong', { text: rs(c.upiPaid) }), el('span', { text: `Withdrawn: ${rs(c.upiWithdrawn)}` })),
+      el('div', { class: 'pay-pill-card bank' }, el('small', { text: 'Bank Received' }), el('strong', { text: rs(c.bankPaid) }), el('span', { text: 'Bank transfers' })),
+      el('div', { class: 'pay-pill-card owner' }, el('small', { text: 'Given to Owner' }), el('strong', { text: rs(c.ownerTotal) }), el('span', { text: monthLabel(mo) })),
+      el('div', { class: 'pay-pill-card cash' }, el('small', { text: 'Hand Cash (Month)' }), el('strong', { text: rs(c.handCash) }), el('span', { text: 'Cash+UPI WD-Exp-Adv-Owner' }))
+    );
 
     const days = [...new Set([...xList.map(xrfDay), ...hList.map(x => x.d), ...eList.map(x => x.d)])].filter(Boolean).sort();
     const dayData = days.map(d => {
@@ -6007,7 +6231,7 @@ const SBAH_XLSX = (() => {
     const advR = sum(Ad.filter(x => x.k === 'r'));
 
     const pMap = new Map();
-    X.filter(x => x.k !== 'e').forEach(x => {
+    X.filter(x => x.k === 'a' || x.k === 'r').forEach(x => {
       const n = up(x.n), v = pMap.get(n) || [0, 0];
       v[x.k === 'r' ? 1 : 0] += Number(x.v) || 0;
       pMap.set(n, v);
@@ -6064,10 +6288,206 @@ const SBAH_XLSX = (() => {
   $('xm').onchange = renderExpenses;
   $('exp-dl-xlsx').onclick = () => {
     const mo = $('xm').value || iso(new Date()).slice(0, 7);
-    const list = X.filter(x => x.d.startsWith(mo)).sort((a, b) => a.d.localeCompare(b.d));
+    const list = X.filter(x => (x.k === 'e' || x.k === 'a' || x.k === 'r') && x.d.startsWith(mo)).sort((a, b) => a.d.localeCompare(b.d));
     const fn = `SriBalaji_Expenses_${mo}.xlsx`;
     SBAH_XLSX.download(fn, [makeExpSheet('Expenses & Advance', `Expenses & Advances — ${monthLabel(mo)}`, list, true)]);
     addLog('export', mo, 'EXPENSES EXCEL', `Downloaded ${fn}`);
+    toast(`Downloaded ${fn}`, 'ok');
+  };
+
+  // ====== 8B. CASH, UPI & OWNER WALLET ======
+  function getWalletData(scope, mo) {
+    const allX = allXrf();
+    const xFilt = scope === 'month' ? allX.filter(r => xrfDay(r).startsWith(mo)) : allX;
+    const hFilt = scope === 'month' ? HM.rows.filter(x => x.d.startsWith(mo)) : HM.rows;
+    const eFilt = scope === 'month' ? X.filter(x => x.d.startsWith(mo)) : X;
+    return {
+      period: computeCombinedForRecords(xFilt, hFilt, eFilt),
+      live: computeCombinedForRecords(allX, HM.rows, X),
+      xFilt, hFilt, eFilt
+    };
+  }
+
+  function renderWallet() {
+    const today = iso(new Date());
+    if (!$('cw-mo').value) $('cw-mo').value = today.slice(0, 7);
+    if (!$('cw-wd').value) $('cw-wd').value = today;
+    if (!$('cw-od').value) $('cw-od').value = today;
+    const scope = $('cw-scope').value || 'all';
+    const mo = $('cw-mo').value;
+    $('cw-mo').hidden = scope !== 'month';
+
+    const { period: pc, live: lc, xFilt, hFilt, eFilt } = getWalletData(scope, mo);
+    const lbl = scope === 'month' ? monthLabel(mo) : 'All Time';
+    const wList = eFilt.filter(x => x.k === 'w').sort((a, b) => b.d.localeCompare(a.d) || (b.at || 0) - (a.at || 0));
+    const oList = eFilt.filter(x => x.k === 'o').sort((a, b) => b.d.localeCompare(a.d) || (b.at || 0) - (a.at || 0));
+
+    makeKpis('cw-kpis', [
+      [`UPI Received (${lbl})`, rs(pc.upiPaid), `Live UPI Bal: ${rs(lc.upiBal)}`, 'indigo'],
+      ['UPI → Hand Cash', rs(pc.upiWithdrawn), `${wList.length} withdrawal(s)`, ''],
+      [`Cash Received (${lbl})`, rs(pc.cashPaid), `Bank: ${rs(pc.bankPaid)} (Bal ${rs(lc.bankBal)})`, ''],
+      ['Hand Cash Available (Live)', rs(lc.handCash), 'Cash+UPI WD-Exp-Adv-Owner', lc.handCash < 0 ? 'red' : 'green'],
+      [`Given to Owner (${lbl})`, rs(pc.ownerTotal), `${oList.length} handover(s)${oList[0] ? ' · Last ' + dmy(oList[0].d) : ''}`, 'gold'],
+      ['Total Remaining (Live)', rs(round2(lc.handCash + lc.upiBal + lc.bankBal)), 'Hand Cash + UPI + Bank', '']
+    ]);
+
+    const delEntry = (x, label) => el('button', {
+      type: 'button', class: 'danger sm', text: 'Delete',
+      onclick: async () => {
+        if (SEC.enabled && SEC.strictDelete && !(await requireAdmin(`Delete ${label} entry`))) return;
+        if (!(await modalConfirm(`Delete ${label}?`, `${rs(x.v)} dated ${dmy(x.d)}
+${x.n || ''}`, 'Delete', 'danger-solid'))) return;
+        if (putX(X.filter(y => y !== x))) {
+          addLog('expense', dmy(x.d), x.n || label, `Deleted ${label}: ${rs(x.v)}`);
+          updateSidebarStatus();
+          renderWallet();
+          toast(`${label} deleted`, 'ok');
+        }
+      }
+    });
+
+    $('cw-o-cnt').textContent = `${oList.length} · ${rs(pc.ownerTotal)}`;
+    buildTable('cw-o-tbl',
+      ['Date', 'From', { label: 'Amount', cls: 'num' }, 'Note', 'By', ''],
+      oList.map(x => [
+        dmy(x.d),
+        el('span', { class: 'badge ' + ((x.src || 'cash') === 'upi' ? 'free' : (x.src || 'cash') === 'bank' ? 'reg' : 'paid'), text: (x.src || 'cash') === 'upi' ? 'UPI' : (x.src || 'cash') === 'bank' ? 'Bank' : 'Cash' }),
+        el('strong', { text: rs(x.v) }),
+        x.n || '-',
+        x.by || '-',
+        delEntry(x, 'Owner Handover')
+      ]),
+      { emptyTitle: 'No cash given to owner yet', emptyText: 'Use the "Give Cash to Owner" form above to record handovers with date.' }
+    );
+
+    $('cw-w-cnt').textContent = `${wList.length} · ${rs(pc.upiWithdrawn)}`;
+    buildTable('cw-w-tbl',
+      ['Date', { label: 'Amount', cls: 'num' }, 'Note / Reference', 'By', ''],
+      wList.map(x => [
+        dmy(x.d),
+        el('strong', { text: rs(x.v) }),
+        x.n || '-',
+        x.by || '-',
+        delEntry(x, 'UPI Withdrawal')
+      ]),
+      { emptyTitle: 'No UPI withdrawals recorded yet', emptyText: 'Use "Withdraw UPI → Hand Cash" above whenever you withdraw UPI money.' }
+    );
+
+    const daysSet = new Set([...xFilt.map(xrfDay), ...hFilt.map(x => x.d), ...eFilt.map(x => x.d)]);
+    const days = [...daysSet].filter(Boolean).sort().reverse();
+    const dayRows = [];
+    days.forEach(d => {
+      const dc = computeCombinedForRecords(
+        xFilt.filter(r => xrfDay(r) === d),
+        hFilt.filter(x => x.d === d),
+        eFilt.filter(x => x.d === d)
+      );
+      if (dc.combinedPaid || dc.upiWithdrawn || dc.ownerTotal) {
+        dayRows.push([
+          dmy(d),
+          rs(dc.cashPaid),
+          dc.upiPaid > 0 ? el('span', { class: 'text-indigo', text: rs(dc.upiPaid) }) : rs(0),
+          rs(dc.bankPaid),
+          dc.upiWithdrawn > 0 ? rs(dc.upiWithdrawn) : '-',
+          dc.ownerTotal > 0 ? el('strong', { style: 'color:var(--gold-600)', text: rs(dc.ownerTotal) }) : '-',
+          el('span', { class: 'text-green', text: rs(dc.combinedPaid) })
+        ]);
+      }
+    });
+    buildTable('cw-day-tbl',
+      ['Date', { label: 'Cash In', cls: 'num' }, { label: 'UPI In', cls: 'num' }, { label: 'Bank In', cls: 'num' }, { label: 'UPI → Cash', cls: 'num' }, { label: 'To Owner', cls: 'num' }, { label: 'Total Received', cls: 'num' }],
+      dayRows,
+      { emptyTitle: 'No payment activity in this period' }
+    );
+  }
+
+  $('cw-scope').onchange = $('cw-mo').onchange = renderWallet;
+
+  $('cw-fill-upi').onclick = () => {
+    const lc = computeCombinedForRecords(allXrf(), HM.rows, X);
+    $('cw-wv').value = lc.upiBal > 0 ? lc.upiBal : '';
+    if (lc.upiBal <= 0) toast('No UPI balance available to withdraw.', 'ok');
+  };
+  $('cw-fill-cash').onclick = () => {
+    const lc = computeCombinedForRecords(allXrf(), HM.rows, X);
+    $('cw-ov').value = lc.handCash > 0 ? lc.handCash : '';
+    if (lc.handCash <= 0) toast('No Hand Cash balance available.', 'ok');
+  };
+
+  $('cw-w-btn').onclick = async () => {
+    const d = $('cw-wd').value;
+    const v = num($('cw-wv').value);
+    const n = ($('cw-wn').value || '').trim() || 'UPI withdrawn to Hand Cash';
+    if (!d || !(v > 0)) return toast('Enter withdrawal date and valid amount.', 'err');
+    const lc = computeCombinedForRecords(allXrf(), HM.rows, X);
+    if (v > lc.upiBal) {
+      const okGo = await modalConfirm('Amount Exceeds UPI Balance', `Current UPI Balance is ${rs(lc.upiBal)}, but you entered ${rs(v)}.
+Record anyway?`, 'Withdraw Anyway', 'primary');
+      if (!okGo) return;
+    }
+    const by = (SEC.enabled && SEC.admin) ? currentUserName() : 'Owner';
+    if (putX([...X, { k: 'w', d, n: up(n), v: round2(v), by, at: Date.now() }])) {
+      addLog('expense', dmy(d), 'UPI→CASH', `Withdrew ${rs(v)} from UPI to Hand Cash (${n})`);
+      $('cw-wv').value = '';
+      $('cw-wn').value = '';
+      updateSidebarStatus();
+      renderWallet();
+      toast(`Withdrew ${rs(v)} to Hand Cash`, 'ok');
+    }
+  };
+
+  $('cw-o-btn').onclick = async () => {
+    const d = $('cw-od').value;
+    const v = num($('cw-ov').value);
+    const src = $('cw-osrc').value || 'cash';
+    const n = ($('cw-on').value || '').trim() || 'Cash handover to Owner';
+    if (!d || !(v > 0)) return toast('Enter handover date and valid amount.', 'err');
+    const lc = computeCombinedForRecords(allXrf(), HM.rows, X);
+    const avail = src === 'upi' ? lc.upiBal : src === 'bank' ? lc.bankBal : lc.handCash;
+    if (v > avail) {
+      const okGo = await modalConfirm('Amount Exceeds Available Balance', `Current ${src.toUpperCase()} balance is ${rs(avail)}, but you entered ${rs(v)}.
+Record anyway?`, 'Record Anyway', 'primary');
+      if (!okGo) return;
+    }
+    const by = (SEC.enabled && SEC.admin) ? currentUserName() : 'Owner';
+    if (putX([...X, { k: 'o', d, n: up(n), v: round2(v), src, by, at: Date.now() }])) {
+      addLog('expense', dmy(d), 'OWNER HANDOVER', `Given ${rs(v)} to Owner from ${src.toUpperCase()} on ${dmy(d)} (${n})`);
+      $('cw-ov').value = '';
+      $('cw-on').value = '';
+      updateSidebarStatus();
+      renderWallet();
+      toast(`Recorded ${rs(v)} given to Owner (${dmy(d)})`, 'ok');
+    }
+  };
+
+  $('cw-dl-xlsx').onclick = () => {
+    const scope = $('cw-scope').value || 'all';
+    const mo = $('cw-mo').value || iso(new Date()).slice(0, 7);
+    const { period: pc, live: lc, eFilt } = getWalletData(scope, mo);
+    const lbl = scope === 'month' ? monthLabel(mo) : 'All Time';
+    const cols = [13, 20, 12, 30, 14, 14];
+    const t = makeTitleRows('Cash & UPI Wallet', `Period: ${lbl} | Hand Cash (Live): ${rs(lc.handCash)} | UPI Bal (Live): ${rs(lc.upiBal)} | Owner Total: ${rs(lc.ownerTotal)}`, cols.length);
+    const rows = [
+      ...t.rows,
+      [cx('Date', S.HEADER), cx('Transaction Type', S.HEADER), cx('Source', S.HEADER), cx('Note / Reference', S.HEADER), cx('Amount (Rs)', S.HEADER_NUM), cx('Recorded By', S.HEADER)]
+    ];
+    eFilt.filter(x => x.k === 'w' || x.k === 'o').sort((a, b) => a.d.localeCompare(b.d)).forEach((x, idx) => {
+      const z = idx % 2 === 1;
+      const isW = x.k === 'w';
+      rows.push([
+        cx(dmy(x.d), z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(isW ? 'UPI Withdrawn → Cash' : 'Given to Owner', isW ? S.FREE : S.PAID),
+        cx(isW ? 'UPI' : (x.src || 'cash').toUpperCase(), z ? S.ZEBRA_TEXT : S.TEXT),
+        cx(x.n || '', z ? S.ZEBRA_TEXT : S.TEXT),
+        cn(x.v, z ? S.ZEBRA_CURR : S.CURR),
+        cx(x.by || '', z ? S.ZEBRA_TEXT : S.TEXT)
+      ]);
+    });
+    rows.push([]);
+    rows.push([cx('SUMMARY', S.TOT_TEXT), cx(`Cash In: ${rs(pc.cashPaid)}`, S.TOT_TEXT), cx(`UPI In: ${rs(pc.upiPaid)}`, S.TOT_TEXT), cx(`Bank In: ${rs(pc.bankPaid)}`, S.TOT_TEXT), cx(`UPI→Cash: ${rs(pc.upiWithdrawn)}`, S.TOT_TEXT), cx(`To Owner: ${rs(pc.ownerTotal)}`, S.TOT_TEXT)]);
+    const fn = `SriBalaji_Cash_UPI_Wallet_${scope === 'month' ? mo : 'ALL'}.xlsx`;
+    SBAH_XLSX.download(fn, [{ name: 'Wallet Ledger', cols, rows, merges: t.merges, rowHeights: t.rowHeights, freezeRow: 4 }]);
+    addLog('export', scope === 'month' ? mo : 'ALL', 'WALLET EXCEL', `Downloaded ${fn}`);
     toast(`Downloaded ${fn}`, 'ok');
   };
 
@@ -6636,6 +7056,7 @@ const SBAH_XLSX = (() => {
     customers: ['Non-Payment & Customers', 'Manage permanent never-charge accounts'],
     expenses: ['Expenses & Advance', 'Daily cash outflow & staff advances'],
     changes: ['Audit & History', 'Tamper-evident hash-chained activity log'],
+    wallet: ['Cash & UPI Wallet', 'Cash / UPI / Bank tracking, withdrawals & Owner handovers'],
     settings: ['Security & Settings', 'PIN lock, roles, encrypted backup & categories']
   };
 
@@ -6649,6 +7070,7 @@ const SBAH_XLSX = (() => {
       customers: renderCustomers,
       expenses: renderExpenses,
       changes: renderChanges,
+      wallet: renderWallet,
       settings: renderSettings
     }[currentTab];
     if (fn) fn();
