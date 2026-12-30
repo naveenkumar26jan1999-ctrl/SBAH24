@@ -12,7 +12,7 @@
         },
         "label": {
           "type": "string",
-          "description": "Optional display label (e.g. Office PC, Counter Staff).",
+          "description": "Optional single-line display label (e.g. Office PC, Counter Staff; no CR/LF).",
           "maxLength": 80
         },
         "active": {
@@ -21,7 +21,7 @@
         },
         "addedBy": {
           "type": "string",
-          "description": "Owner email or name who granted access.",
+          "description": "Owner email or name who granted access (non-whitespace, no CR/LF).",
           "maxLength": 120
         },
         "updatedAt": {
@@ -44,8 +44,9 @@
         },
         "fy": {
           "type": "string",
-          "description": "Financial year label (e.g. 26-27).",
-          "maxLength": 20
+          "description": "Financial year label (e.g. 26-27) or empty string for auto.",
+          "maxLength": 5,
+          "pattern": "^(|[0-9]{2}-[0-9]{2})$"
         },
         "defaultFee": {
           "type": "number",
@@ -58,11 +59,16 @@
         },
         "updatedBy": {
           "type": "string",
-          "description": "Display name or email of user who saved.",
+          "description": "Display name or email of user who saved (non-whitespace, no CR/LF).",
           "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the writer (must equal request.auth.uid).",
+          "maxLength": 128
         }
       },
-      "required": ["ownerId", "fy", "defaultFee", "updatedAt", "updatedBy"]
+      "required": ["ownerId", "fy", "defaultFee", "updatedAt", "updatedBy", "updatedByUid"]
     },
     "MetaPayloadDoc": {
       "title": "Serialized Workspace State",
@@ -86,11 +92,16 @@
         },
         "updatedBy": {
           "type": "string",
-          "description": "Display name or email of user who saved.",
+          "description": "Display name or email of user who saved (non-whitespace, no CR/LF).",
           "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the writer (must equal request.auth.uid).",
+          "maxLength": 128
         }
       },
-      "required": ["ownerId", "payloadJson", "updatedAt", "updatedBy"]
+      "required": ["ownerId", "payloadJson", "updatedAt", "updatedBy", "updatedByUid"]
     },
     "XrfReportDoc": {
       "title": "XRF Report Record",
@@ -104,7 +115,7 @@
         },
         "key": {
           "type": "string",
-          "description": "XRF report number (e.g. TEST/26-27/6023).",
+          "description": "XRF report number (e.g. TEST/26-27/6023; non-whitespace, no CR/LF, immutable).",
           "maxLength": 100
         },
         "payloadJson": {
@@ -123,11 +134,16 @@
         },
         "updatedBy": {
           "type": "string",
-          "description": "Display name or email of user who saved.",
+          "description": "Display name or email of user who saved (non-whitespace, no CR/LF).",
           "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the writer (must equal request.auth.uid).",
+          "maxLength": 128
         }
       },
-      "required": ["ownerId", "key", "payloadJson", "deleted", "updatedAt", "updatedBy"]
+      "required": ["ownerId", "key", "payloadJson", "deleted", "updatedAt", "updatedBy", "updatedByUid"]
     },
     "HallmarkingRowDoc": {
       "title": "Hallmarking Register Row",
@@ -160,25 +176,30 @@
         },
         "updatedBy": {
           "type": "string",
-          "description": "Display name or email of user who saved.",
+          "description": "Display name or email of user who saved (non-whitespace, no CR/LF).",
           "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the writer (must equal request.auth.uid).",
+          "maxLength": 128
         }
       },
-      "required": ["ownerId", "rowId", "payloadJson", "deleted", "updatedAt", "updatedBy"]
+      "required": ["ownerId", "rowId", "payloadJson", "deleted", "updatedAt", "updatedBy", "updatedByUid"]
     }
   },
   "firestore": {
     "/sbah_access/{emailId}": {
       "schema": "AccessMemberDoc",
-      "description": "Owner-managed allowlist of Google emails permitted to sync the shared SBAH24 lab workspace."
+      "description": "Owner-managed allowlist of Google emails permitted to sync the shared SBAH24 lab workspace (owner read/write only)."
     },
     "/sbah_meta/settings": {
       "schema": "SettingsDoc",
-      "description": "Shared lab FY and default XRF fee settings."
+      "description": "Shared lab FY and default XRF fee settings (owner create only; authorized members update)."
     },
     "/sbah_meta/sec": {
       "schema": "MetaPayloadDoc",
-      "description": "Local PIN lock and staff user account configuration (PBKDF2 hashes). Owner write only; members read."
+      "description": "Local PIN lock and staff user account configuration (PBKDF2 hashes). Owner write only; members read for local PC lock sync."
     },
     "/sbah_meta/hm": {
       "schema": "MetaPayloadDoc",

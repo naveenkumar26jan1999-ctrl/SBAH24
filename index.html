@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://apis.google.com; style-src 'unsafe-inline'; img-src data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://lh3.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src https://sbah24-bec5c.firebaseapp.com https://accounts.google.com; form-action 'none'; base-uri 'none';">
+<meta name="color-scheme" content="light dark">
+<script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=(s==="light"||s==="dark")?s:"light dark";}catch(e){}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://apis.google.com; style-src 'unsafe-inline'; img-src data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://lh3.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src https://sbah24-bec5c.firebaseapp.com https://accounts.google.com; object-src 'none'; form-action 'none'; base-uri 'none';">
 <title>Sri Balaji Assaying &amp; Hallmark — XRF &amp; Hallmarking Suite</title>
 <style id="app-style">
 :root {
@@ -1748,6 +1750,726 @@ table.lt td.actions button {
   margin-top: 2px;
 }
 
+
+/* =====================================================================
+   SBAH24 Extraordinary Edition — Precision Assaying & Bullion Vault UI
+   Light ("Warm Alabaster & Sovereign Emerald") +
+   Dark  ("Obsidian Vault & Burnished Gold")
+   Zero changes to @media print certificate (#pg / #sh).
+   ===================================================================== */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface-alt: #f8f6f0;
+  --surface-head: #ede9df;
+  --surface-hover: #f5f2ea;
+  --surface-total: #e7e2d5;
+  --topbar-bg: rgba(244, 241, 234, 0.86);
+  --line: #e2dcd0;
+  --line-strong: #c8bfb0;
+  --ink: #17201c;
+  --ink-muted: #4f5b55;
+  --ink-subtle: #66736c;
+  --heading: #0a241b;
+  --emerald-950: #061510;
+  --emerald-900: #0a241b;
+  --emerald-800: #11382b;
+  --emerald-700: #194d3b;
+  --emerald-600: #0d6b41;
+  --emerald-100: #e3f4eb;
+  --emerald-50: #f0f9f4;
+  --gold-600: #8a6012;
+  --gold-500: #c59632;
+  --gold-400: #e0be6c;
+  --gold-100: #f7ecd2;
+  --gold-50: #fbf6ea;
+  --indigo-700: #2b3c7d;
+  --indigo-100: #e8ecfa;
+  --indigo-50: #f3f5fc;
+  --red-700: #a11d14;
+  --red-600: #bd281e;
+  --red-100: #fdeae8;
+  --red-50: #fef4f3;
+  --amber-700: #8a5006;
+  --amber-100: #fef1d6;
+  --blue-700: #0a49a8;
+  --blue-50: #eff5ff;
+  --track-bg: #ebe6da;
+  --badge-neutral-bg: #eceae3;
+  --badge-neutral-ink: #4b544f;
+  --serif: Georgia, "Times New Roman", serif;
+  --shadow-xs: 0 1px 2px rgba(10, 36, 27, 0.045);
+  --shadow-sm: 0 1px 3px rgba(10, 36, 27, 0.055), 0 6px 18px rgba(10, 36, 27, 0.04);
+  --shadow-md: 0 6px 18px rgba(10, 36, 27, 0.09), 0 18px 38px rgba(10, 36, 27, 0.07);
+  --shadow-lg: 0 22px 58px rgba(6, 21, 16, 0.28);
+  --sidebar-w: 262px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
+  --radius-xl: 20px;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --bg: #0c1210;
+    --surface: #131c18;
+    --surface-alt: #18231f;
+    --surface-head: #1c2823;
+    --surface-hover: #1d2a25;
+    --surface-total: #22312b;
+    --topbar-bg: rgba(12, 18, 16, 0.86);
+    --line: #273731;
+    --line-strong: #394f46;
+    --ink: #edf2ef;
+    --ink-muted: #b0beb7;
+    --ink-subtle: #90a299;
+    --heading: #f2f6f4;
+    --emerald-600: #34d399;
+    --emerald-100: rgba(16, 185, 129, 0.16);
+    --emerald-50: rgba(16, 185, 129, 0.09);
+    --gold-600: #e7c16a;
+    --gold-500: #cfa03b;
+    --gold-400: #e7c677;
+    --gold-100: rgba(207, 160, 59, 0.18);
+    --gold-50: rgba(207, 160, 59, 0.09);
+    --indigo-700: #9fb2fc;
+    --indigo-100: rgba(129, 140, 248, 0.18);
+    --indigo-50: rgba(129, 140, 248, 0.09);
+    --red-700: #fca5a5;
+    --red-600: #ef4444;
+    --red-100: rgba(239, 68, 68, 0.2);
+    --red-50: rgba(239, 68, 68, 0.09);
+    --amber-700: #fcd34d;
+    --amber-100: rgba(245, 158, 11, 0.18);
+    --blue-700: #7dd3fc;
+    --blue-50: rgba(56, 189, 248, 0.1);
+    --track-bg: #22302a;
+    --badge-neutral-bg: #24322d;
+    --badge-neutral-ink: #cbd5cf;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --bg: #0c1210;
+  --surface: #131c18;
+  --surface-alt: #18231f;
+  --surface-head: #1c2823;
+  --surface-hover: #1d2a25;
+  --surface-total: #22312b;
+  --topbar-bg: rgba(12, 18, 16, 0.86);
+  --line: #273731;
+  --line-strong: #394f46;
+  --ink: #edf2ef;
+  --ink-muted: #b0beb7;
+  --ink-subtle: #90a299;
+  --heading: #f2f6f4;
+  --emerald-600: #34d399;
+  --emerald-100: rgba(16, 185, 129, 0.16);
+  --emerald-50: rgba(16, 185, 129, 0.09);
+  --gold-600: #e7c16a;
+  --gold-500: #cfa03b;
+  --gold-400: #e7c677;
+  --gold-100: rgba(207, 160, 59, 0.18);
+  --gold-50: rgba(207, 160, 59, 0.09);
+  --indigo-700: #9fb2fc;
+  --indigo-100: rgba(129, 140, 248, 0.18);
+  --indigo-50: rgba(129, 140, 248, 0.09);
+  --red-700: #fca5a5;
+  --red-600: #ef4444;
+  --red-100: rgba(239, 68, 68, 0.2);
+  --red-50: rgba(239, 68, 68, 0.09);
+  --amber-700: #fcd34d;
+  --amber-100: rgba(245, 158, 11, 0.18);
+  --blue-700: #7dd3fc;
+  --blue-50: rgba(56, 189, 248, 0.1);
+  --track-bg: #22302a;
+  --badge-neutral-bg: #24322d;
+  --badge-neutral-ink: #cbd5cf;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* Global typography & polish */
+html { scrollbar-color: var(--line-strong) transparent; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+::selection {
+  background: rgba(197, 150, 50, 0.28);
+  color: var(--ink);
+}
+
+/* Heading tokens so Dark Mode headings stay crisp */
+.topbar-title, .section-head h3, .card-head h4, .card h4,
+.kpi-val, .hm-cat-title, .hm-cat-metrics div strong,
+table.lt th, table.lt tbody tr.total-row td,
+.lock-card h2, .modal-hd h4, .recovery-key-box {
+  color: var(--heading);
+}
+.brand-text b {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+.brand-logo {
+  border: 1.5px solid var(--gold-500);
+  box-shadow: 0 0 0 3px rgba(197, 150, 50, 0.16);
+}
+#sidebar {
+  background:
+    radial-gradient(ellipse at top left, rgba(197, 150, 50, 0.09), transparent 45%),
+    linear-gradient(180deg, #0b241c 0%, #06140f 100%);
+  border-right: 1px solid rgba(197, 150, 50, 0.24);
+}
+#sidebar button.nav-btn {
+  border-radius: 0 9px 9px 0;
+  padding: 9.5px 12px;
+  font-size: 13.25px;
+  letter-spacing: 0.005em;
+}
+#sidebar button.nav-btn.on {
+  background: linear-gradient(90deg, rgba(207, 160, 59, 0.24) 0%, rgba(207, 160, 59, 0.05) 100%);
+  border-left-color: var(--gold-400);
+}
+.sidebar-foot-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+  align-items: stretch;
+}
+.theme-toggle-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-width: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.theme-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(207, 160, 59, 0.5);
+  color: var(--gold-400);
+}
+
+/* Frosted sticky topbar */
+.topbar {
+  background: var(--topbar-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  padding: 13px 28px;
+}
+.topbar-title {
+  font-size: 18.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.chip.role-staff {
+  border-color: color-mix(in oklab, var(--indigo-700) 35%, transparent);
+}
+.sec-setup-banner {
+  background: linear-gradient(90deg, var(--gold-50), var(--surface));
+  border-color: var(--gold-500);
+}
+
+/* Refined section titles & tab transition */
+.section-head h3 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab:not([hidden]) {
+    animation: panel-in 0.22s ease;
+  }
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Refined cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 20px 22px;
+}
+.card-head {
+  border-bottom-color: var(--line);
+}
+button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+button.ghost:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+button.danger {
+  border-color: color-mix(in oklab, var(--red-600) 38%, transparent);
+}
+button.indigo {
+  border-color: color-mix(in oklab, var(--indigo-700) 35%, transparent);
+}
+button.excel {
+  background: #10643d;
+  border-color: #0d5232;
+}
+button.excel:hover:not(:disabled) {
+  background: #0c4f30;
+}
+button.primary {
+  background: #11382b;
+  border-color: #194d3b;
+  color: #fff;
+}
+button.primary:hover:not(:disabled) {
+  background: #194d3b;
+  border-color: #21614b;
+}
+button.gold {
+  background: linear-gradient(135deg, #c99935 0%, #a97b1e 100%);
+  border-color: #9a6e17;
+  color: #fff;
+}
+button.gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d7a842 0%, #b78726 100%);
+}
+input, select, textarea {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 3px rgba(197, 150, 50, 0.2);
+}
+input[type="checkbox"] {
+  accent-color: #11382b;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) input[type="checkbox"] {
+  accent-color: var(--gold-500);
+}
+
+/* Dashboard Hero Summary Strip */
+.vault-hero {
+  background:
+    radial-gradient(circle at 92% 18%, rgba(224, 190, 108, 0.2), transparent 44%),
+    linear-gradient(135deg, #0a241b 0%, #113a2c 62%, #0e2e23 100%);
+  color: #f4f7f5;
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(207, 160, 59, 0.34);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.vault-hero h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+.vault-hero p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(244, 247, 245, 0.78);
+}
+.vault-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.hero-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f0f5f2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.hero-stat-pill:hover {
+  background: rgba(224, 190, 108, 0.2);
+  border-color: rgba(224, 190, 108, 0.55);
+}
+.hero-stat-pill.warn {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+/* KPI Grid — clean wrapping (fixes NON-PAYMENT truncation!) */
+.kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 13px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--emerald-800);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.kpi.red {
+  border-top-color: var(--red-600);
+  background: linear-gradient(180deg, var(--red-50), var(--surface) 64%);
+}
+.kpi.indigo {
+  border-top-color: var(--indigo-700);
+  background: linear-gradient(180deg, var(--indigo-50), var(--surface) 64%);
+}
+.kpi.gold {
+  border-top-color: var(--gold-500);
+  background: linear-gradient(180deg, var(--gold-50), var(--surface) 64%);
+}
+.kpi.green {
+  border-top-color: var(--emerald-600);
+  background: linear-gradient(180deg, var(--emerald-50), var(--surface) 64%);
+}
+.kpi-lbl {
+  white-space: normal;
+  line-height: 1.25;
+  font-size: 10.75px;
+  letter-spacing: 0.045em;
+  color: var(--ink-muted);
+}
+.kpi-val {
+  font-size: 22.5px;
+  letter-spacing: -0.025em;
+  color: var(--heading);
+}
+.kpi.gold .kpi-val { color: var(--gold-600); }
+.kpi.red .kpi-val { color: var(--red-700); }
+.kpi.green .kpi-val { color: var(--emerald-600); }
+.kpi.indigo .kpi-val { color: var(--indigo-700); }
+
+/* Weight & Payment strips (theme-aware) */
+.wt-card {
+  background: var(--surface);
+  border-color: var(--line);
+  border-left-color: var(--blue-700);
+  box-shadow: var(--shadow-xs);
+}
+.wt-card strong { color: var(--blue-700); }
+.wt-card.mo strong { color: var(--gold-600); }
+.wt-card.all strong { color: var(--emerald-600); }
+
+.pay-pill-card {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.pay-pill-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-500);
+  box-shadow: var(--shadow-sm);
+}
+.pay-pill-card.upi {
+  border-top-color: var(--indigo-700);
+  background: linear-gradient(180deg, var(--indigo-50), var(--surface) 65%);
+}
+.pay-pill-card.bank {
+  border-top-color: var(--blue-700);
+  background: linear-gradient(180deg, var(--blue-50), var(--surface) 65%);
+}
+.pay-pill-card.cash {
+  border-top-color: var(--emerald-600);
+  background: linear-gradient(180deg, var(--emerald-50), var(--surface) 65%);
+}
+.pay-pill-card.owner {
+  border-top-color: var(--gold-500);
+  background: linear-gradient(180deg, var(--gold-50), var(--surface) 65%);
+}
+.pay-pill-card.upi strong { color: var(--indigo-700); }
+.pay-pill-card.bank strong { color: var(--blue-700); }
+.pay-pill-card.cash strong { color: var(--emerald-600); }
+.pay-pill-card.owner strong { color: var(--gold-600); }
+
+/* Badges */
+.badge {
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-ink);
+}
+.badge.reg {
+  background: var(--surface-alt);
+  color: var(--heading);
+  border-color: var(--line);
+}
+.badge.paid, .badge.ok { background: var(--emerald-100); color: var(--emerald-600); }
+.badge.unpaid, .badge.bad { background: var(--red-100); color: var(--red-700); }
+.badge.free, .badge.np { background: var(--indigo-100); color: var(--indigo-700); }
+.badge.gold { background: var(--gold-100); color: var(--gold-600); }
+.badge.warn { background: var(--amber-100); color: var(--amber-700); }
+
+/* Segmented control & payment box (dark mode friendly) */
+.pay-seg { background: var(--surface-alt); border-color: var(--line); }
+.pay-seg button:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.pay-seg button.active.paid { background: #0f6e43; border-color: #0f6e43; color: #fff; }
+.pay-seg button.active.unpaid { background: #b9271d; border-color: #b9271d; color: #fff; }
+.pay-seg button.active.free { background: #2f3f7d; border-color: #2f3f7d; color: #fff; }
+.pay-extra.free-mode { border-color: color-mix(in oklab, var(--indigo-700) 40%, transparent); }
+.pay-extra.unpaid-mode { border-color: color-mix(in oklab, var(--red-600) 40%, transparent); }
+.perm-box { background: var(--surface); border-color: var(--line-strong); }
+.perm-box.is-free { background: var(--indigo-50); border-color: color-mix(in oklab, var(--indigo-700) 45%, transparent); }
+
+/* Hallmarking Category Hub — fix 4-col overflow & polish */
+.hm-hub-grid {
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 16px;
+}
+.hm-cat-card {
+  background: var(--surface);
+  border-color: var(--line);
+  min-width: 0;
+  overflow: hidden;
+}
+.hm-cat-top > div { min-width: 0; }
+.hm-cat-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hm-cat-metrics {
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+.hm-cat-metrics div strong {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-cat-foot {
+  color: var(--emerald-600);
+  flex-wrap: wrap;
+}
+.hm-cat-foot span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tables: sticky headers, crisp zebra & hover, theme-aware */
+.tbl-wrap {
+  background: var(--surface);
+  border-color: var(--line);
+  max-height: 620px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+table.lt th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-head);
+  color: var(--heading);
+  border-bottom: 1px solid var(--line-strong);
+}
+table.lt tbody tr:nth-child(even) td {
+  background: color-mix(in oklab, var(--surface-alt) 55%, transparent);
+}
+table.lt tbody tr:hover td {
+  background: var(--surface-hover);
+}
+table.lt tbody tr.due td {
+  background: var(--red-50);
+}
+table.lt tbody tr.due:hover td {
+  background: var(--red-100);
+}
+table.lt tbody tr.free-row td {
+  background: var(--indigo-50);
+}
+table.lt tbody tr.total-row td {
+  background: var(--surface-total);
+  color: var(--heading);
+}
+.hbar-track {
+  background: var(--track-bg);
+}
+
+/* Modals, lock card, cloud panel */
+.lock-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: rgba(207, 160, 59, 0.52);
+}
+.modal-box {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.modal-ft {
+  background: var(--surface-alt);
+  border-top-color: var(--line);
+}
+.cert-preview-wrap {
+  background: var(--surface-head);
+}
+.recovery-key-box {
+  background: var(--gold-50);
+  color: var(--heading);
+}
+.cloud-chip.synced { border-color: color-mix(in oklab, var(--emerald-600) 45%, transparent); }
+.cloud-chip.syncing { border-color: color-mix(in oklab, var(--gold-500) 55%, transparent); }
+.cloud-chip.error { border-color: color-mix(in oklab, var(--red-600) 45%, transparent); }
+.cloud-err-box { border-color: color-mix(in oklab, var(--red-600) 40%, transparent); }
+.cloud-err-box a { color: var(--emerald-600); }
+
+/* Data Analytics dedicated styling */
+.an-score-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.an-gauge {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+.an-gauge-lbl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+.an-inline-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 130px;
+}
+.an-inline-bar .hbar-track { flex: 1; height: 7px; }
+.an-alert-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.an-alert-tabs button {
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: 99px;
+}
+.an-alert-tabs button.active {
+  background: #11382b;
+  border-color: #194d3b;
+  color: #fff;
+}
+.appearance-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.appearance-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.appearance-seg button[aria-pressed="true"] {
+  background: #11382b;
+  color: #fff;
+}
+.sec-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.sec-score-ring {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  position: relative;
+}
+.sec-score-ring strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Forced colors (Windows High Contrast) support */
+@media (forced-colors: active) {
+  #sidebar button.nav-btn.on { border-left: 4px solid Highlight; outline: 1px solid Highlight; }
+  .kpi, .card, .pay-pill-card, .wt-card, .badge { border: 1px solid CanvasText; }
+  .pay-seg button.active, .pill-tabs button.active, .appearance-seg button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Responsive polish for hero & analytics */
+@media screen and (max-width: 960px) {
+  .vault-hero { padding: 16px 18px; }
+  .vault-hero h3 { font-size: 20px; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+
 </style>
 <style id="print-style">
 #sh td[data-c="A21"]{font:bold 10pt "Times New Roman"!important}
@@ -1821,6 +2543,11 @@ table.lt td.actions button {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
       <span>Combined Reports</span>
     </button>
+    <button type="button" class="nav-btn" data-t="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/><circle cx="7" cy="14" r="1.2"/><circle cx="11" cy="10" r="1.2"/><circle cx="15" cy="13" r="1.2"/><circle cx="20" cy="7" r="1.2"/></svg>
+      <span>Data Analytics</span>
+      <span class="nav-badge" id="nav-alert-cnt" hidden></span>
+    </button>
     <button type="button" class="nav-btn" data-t="customers">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>Non-Pay &amp; Customers</span>
@@ -1850,10 +2577,15 @@ table.lt td.actions button {
         <span><span class="sec-dot" id="sec-dot"></span><span id="sec-state-txt">Unprotected</span></span>
         <span class="mono" id="audit-state-txt">OK</span>
       </div>
-      <button type="button" class="sidebar-lock-btn" id="btn-lock-now">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="btn-lock-lbl">Setup PIN Lock</span>
-      </button>
+      <div class="sidebar-foot-row">
+        <button type="button" class="sidebar-lock-btn" id="btn-lock-now">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="btn-lock-lbl">Setup PIN Lock</span>
+        </button>
+        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" title="Toggle light / dark theme" aria-label="Toggle color theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -1891,14 +2623,15 @@ table.lt td.actions button {
 
     <!-- ====== 1. DASHBOARD ====== -->
     <section id="dashboard" class="tab" hidden>
-      <div class="section-head">
+      <div class="vault-hero">
         <div>
-          <h3>Lab Operations Overview</h3>
-          <p>Combined XRF Lab + Hallmarking snapshot, pending dues, and quick Excel downloads.</p>
+          <h3>Sri Balaji Operations Suite</h3>
+          <p>Combined XRF Lab + Hallmarking intelligence, live balances, and protected audit ledger.</p>
+          <div class="vault-hero-meta" id="dash-insights-strip"></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="excel" id="dash-dl-daily">Download Daily Excel (.xlsx)</button>
-          <button type="button" class="primary" id="dash-dl-monthly">Download Monthly Excel (.xlsx)</button>
+          <button type="button" class="gold" id="dash-dl-monthly">Download Monthly Excel (.xlsx)</button>
         </div>
       </div>
       <div class="kpi-grid" id="dash-kpis"></div>
@@ -2380,6 +3113,118 @@ table.lt td.actions button {
       </div>
     </section>
 
+    <!-- ====== 5B. DATA ANALYTICS & QUALITY INTELLIGENCE ====== -->
+    <section id="analytics" class="tab" hidden>
+      <div class="section-head">
+        <div>
+          <h3>Data Analytics &amp; Quality Intelligence</h3>
+          <p>Live bullion volume, purity distribution, customer rankings, staff QC precision, and anomaly detection.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="an-scope" aria-label="Analytics period" style="width:auto;min-width:140px">
+            <option value="all">All Time</option>
+            <option value="month">Selected Month</option>
+          </select>
+          <input type="month" id="an-mo" aria-label="Select month" style="width:auto;min-width:150px" hidden>
+          <select id="an-metal" aria-label="Filter metal" style="width:auto;min-width:130px">
+            <option value="all">All Metals</option>
+            <option value="gold">Gold Only</option>
+            <option value="silver">Silver Only</option>
+          </select>
+          <button type="button" class="excel" id="an-dl-xlsx">Export Analytics (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="an-kpis"></div>
+
+      <div class="grid-2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h4>Daily Weight Trend (Gold vs Silver)</h4>
+              <small>Hover any bar for exact grams &amp; sample count</small>
+            </div>
+          </div>
+          <div id="an-wt-chart" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h4>Purity Distribution Histogram</h4>
+              <small id="an-purity-sub">Karat &amp; fineness bands across tested samples</small>
+            </div>
+          </div>
+          <div id="an-purity-chart" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h4>Collection Mix by Payment Mode</h4>
+              <small>Cash, UPI &amp; Bank share of received revenue</small>
+            </div>
+          </div>
+          <div id="an-mode-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h4>Register Revenue &amp; Non-Pay Share</h4>
+              <small>Click any register bar to open it</small>
+            </div>
+          </div>
+          <div id="an-reg-bars" class="hbar-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head">
+          <div>
+            <h4>Top 10 Customers Leaderboard</h4>
+            <small>Combined XRF weight, assay count, Hallmarking pieces &amp; payment standing</small>
+          </div>
+          <div class="pill-tabs" id="an-cust-sort">
+            <button type="button" class="active" data-sort="weight">By Weight</button>
+            <button type="button" data-sort="paid">By Paid</button>
+            <button type="button" data-sort="due">By Dues</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Top 10 customers table" id="an-cust-tbl"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head">
+          <div>
+            <h4>Staff Performance &amp; QC Matrix (Tested By)</h4>
+            <small>Throughput, metal split, average |R1 − R2| reading spread &amp; near-tolerance flags</small>
+          </div>
+          <span class="badge gold" id="an-staff-badge"></span>
+        </div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Staff performance table" id="an-staff-tbl"></div>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--gold-500)">
+        <div class="card-head">
+          <div>
+            <h4>Lab Quality, Anomaly &amp; Dues Aging Alerts</h4>
+            <small>Automatically flags typos (&gt;1000 ppt), out-of-range serials, low-purity outliers, variance &amp; overdue bills</small>
+          </div>
+          <span class="badge warn" id="an-alert-summary"></span>
+        </div>
+        <div class="an-alert-tabs" id="an-alert-filter">
+          <button type="button" class="active" data-af="all">All Alerts</button>
+          <button type="button" data-af="typo">Data Typos</button>
+          <button type="button" data-af="serial">Serial Anomalies</button>
+          <button type="button" data-af="purity">Low Purity</button>
+          <button type="button" data-af="variance">Reading Spread</button>
+          <button type="button" data-af="aging">Dues Aging</button>
+        </div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Quality and anomaly alerts table" id="an-alerts-tbl"></div>
+      </div>
+    </section>
+
     <!-- ====== 6. NON-PAYMENT & CUSTOMERS ====== -->
     <section id="customers" class="tab" hidden>
       <div class="section-head">
@@ -2613,7 +3458,7 @@ table.lt td.actions button {
             <span class="badge" id="sec-status-badge">Not Configured</span>
           </div>
           <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink-muted)">
-            All Admin and Staff PINs are individually salted and hashed locally (PBKDF2-SHA256 / iterated SHA-256). 5 failed attempts trigger a 30-second lockout.
+            All Admin and Staff PINs (min 6 digits/chars for new or changed PINs) are individually salted and hashed locally (PBKDF2-SHA256 / iterated SHA-256). 5 failed attempts trigger progressive lockout (30s → 60s → 120s → 300s).
           </p>
           <div class="grid-form-2">
             <button type="button" class="primary" id="sec-set-admin">Set / Edit Admin Account</button>
@@ -2645,11 +3490,13 @@ table.lt td.actions button {
 
         <div class="card">
           <div class="card-head">
-            <h4>Security Health Checklist</h4>
+            <h4>Security Protection Scorecard</h4>
+            <span class="badge" id="sec-score-badge">Auditing…</span>
           </div>
+          <div class="sec-score-wrap" id="sec-score-summary"></div>
           <div class="sec-checklist" id="sec-checklist"></div>
           <p style="margin:12px 0 0;font-size:11.5px;color:var(--ink-subtle)">
-            Note: Data is cached locally in this browser for speed and syncs live to Cloud Firestore (<code>sbah24-bec5c</code>) when signed in with your authorized Google account. Always keep periodic encrypted backups too.
+            Note: Data syncs live to Cloud Firestore (<code>sbah24-bec5c</code>) when signed in with an authorized Google account. Security headers like <code>X-Frame-Options</code> / HSTS are managed by GitHub Pages. Keep periodic encrypted backups.
           </p>
         </div>
       </div>
@@ -2728,6 +3575,15 @@ table.lt td.actions button {
           </div>
           <p id="fyx" style="font-size:12.5px;color:var(--ink-muted);margin:8px 0 12px"></p>
           <button type="button" class="primary sm" id="fys">Save Settings</button>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+            <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-bottom:8px">Appearance (Theme — Saved on This PC)</div>
+            <div class="appearance-seg" role="group" aria-label="Color theme preference" id="theme-pref-seg">
+              <button type="button" data-theme="system" aria-pressed="true">System</button>
+              <button type="button" data-theme="light" aria-pressed="false">Light</button>
+              <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+            </div>
+            <small id="theme-pref-hint" style="display:block;margin-top:6px;font-size:11.5px;color:var(--ink-subtle)">Follows OS theme preference. Printed certificates stay pure white with green G7/B19 highlights.</small>
+          </div>
         </div>
       </div>
 
@@ -2984,6 +3840,25 @@ const SBAH_SEC = (() => {
     return safeJsonParse(new TextDecoder().decode(plain));
   }
 
+  function escHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function pinStrengthError(pin) {
+    const s = String(pin ?? '');
+    if (s.length < 6) return 'PIN must be at least 6 digits or characters.';
+    if (/^(.)\1+$/.test(s)) return 'Avoid repeating the same digit/character (e.g. 111111).';
+    if (/^(012345|123456|234567|345678|456789|567890|987654|876543|765432|654321|543210|098765)$/.test(s)) {
+      return 'Avoid sequential PINs (e.g. 123456). Choose a stronger PIN.';
+    }
+    return '';
+  }
+
   return {
     sha256Hex,
     randHex,
@@ -2997,7 +3872,9 @@ const SBAH_SEC = (() => {
     verifyLogChain,
     computeChecksum,
     encryptBackup,
-    decryptBackup
+    decryptBackup,
+    escHtml,
+    pinStrengthError
   };
 })();
 
@@ -3595,7 +4472,7 @@ const SBAH_XLSX = (() => {
   let X = HEXP, xok = true;
   let HM = { rows: HSEED, free: [], freeMeta: {}, customRegs: [] }, hok = true, hid = null;
   let CFG = { defaultFee: 50 };
-  let SEC = { enabled: false, admin: null, adminName: 'ADMIN', adminLastLoginAt: 0, staff: null, staffUsers: [], recovery: null, autoLockMin: 15, strictDelete: true, failedCount: 0, lockUntil: 0, bannerDismissed: false };
+  let SEC = { enabled: false, admin: null, adminName: 'ADMIN', adminLastLoginAt: 0, adminPinLen: 0, staff: null, staffUsers: [], recovery: null, autoLockMin: 15, strictDelete: true, failedCount: 0, lockStrikes: 0, lockUntil: 0, bannerDismissed: false };
   let sessionRole = 'Admin'; // 'Admin' | 'Staff'
   let sessionUser = 'ADMIN'; // Exact display name of logged-in user
   let lastLockUserId = 'admin';
@@ -4022,10 +4899,13 @@ const SBAH_XLSX = (() => {
       SEC.failedCount = (SEC.failedCount || 0) + 1;
       const attemptLabel = selId === 'admin' ? up(SEC.adminName || 'ADMIN') : ((SEC.staffUsers.find(u => u.id === selId) || {}).name || selId);
       if (SEC.failedCount >= 5) {
-        SEC.lockUntil = Date.now() + 30000;
+        const strikes = (SEC.lockStrikes || 0) + 1;
+        const waitSec = [30, 60, 120, 300][Math.min(strikes - 1, 3)];
+        SEC.lockStrikes = strikes;
+        SEC.lockUntil = Date.now() + waitSec * 1000;
         SEC.failedCount = 0;
         saveSec();
-        addLog('sec_fail', '-', attemptLabel, '5 failed PIN attempts — 30s lockout triggered');
+        addLog('sec_fail', '-', attemptLabel, `5 failed PIN attempts (strike #${strikes}) — ${waitSec}s lockout triggered`);
         updateLockCountdown();
       } else {
         saveSec();
@@ -4038,6 +4918,7 @@ const SBAH_XLSX = (() => {
     }
 
     SEC.failedCount = 0;
+    SEC.lockStrikes = 0;
     SEC.lockUntil = 0;
     if (matched.id === 'admin') {
       SEC.adminLastLoginAt = Date.now();
@@ -4085,14 +4966,18 @@ const SBAH_XLSX = (() => {
     }
     const np = await modalPrompt({
       title: 'Set New Admin PIN',
-      message: 'Recovery key verified! Enter a new Admin PIN (minimum 4 characters).',
+      message: 'Recovery key verified! Enter a strong new Admin PIN (minimum 6 digits/characters).',
       label: 'New Admin PIN',
       type: 'password',
       okLabel: 'Save New PIN'
     });
-    if (!np || np.length < 4) return modalAlert('Too Short', 'Admin PIN must be at least 4 characters.');
+    if (!np) return;
+    const pErr = SBAH_SEC.pinStrengthError(np);
+    if (pErr) return modalAlert('Weak PIN', pErr);
     SEC.admin = await SBAH_SEC.hashPin(np, SBAH_SEC.randHex(16));
+    SEC.adminPinLen = np.length;
     SEC.failedCount = 0;
+    SEC.lockStrikes = 0;
     SEC.lockUntil = 0;
     SEC.adminLastLoginAt = Date.now();
     saveSec();
@@ -4131,6 +5016,13 @@ const SBAH_XLSX = (() => {
     $('nav-due-cnt').textContent = dueCnt;
     $('nav-due-cnt').hidden = dueCnt === 0;
     $('nav-np-cnt').textContent = HM.free.length;
+    try {
+      const qCnt = countQuickQualityAlerts();
+      if ($('nav-alert-cnt')) {
+        $('nav-alert-cnt').textContent = qCnt;
+        $('nav-alert-cnt').hidden = qCnt === 0;
+      }
+    } catch (e) {}
 
     const chain = SBAH_SEC.verifyLogChain(LOG);
     $('audit-state-txt').textContent = chain.ok ? 'OK' : 'WARN';
@@ -4291,8 +5183,8 @@ const SBAH_XLSX = (() => {
     for (let i = 0; i <= 4; i++) {
       const y = padT + (plotH * i / 4);
       const val = Math.round(maxVal * (4 - i) / 4);
-      svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: '#e8e4da', 'stroke-width': 1 }));
-      const lbl = svgEl('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', fill: '#7e8781', 'font-size': 10 });
+      svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }));
+      const lbl = svgEl('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', fill: 'var(--ink-subtle)', 'font-size': 10 });
       lbl.textContent = val >= 1000 ? (val / 1000).toFixed(val % 1000 ? 1 : 0) + 'k' : val;
       svg.appendChild(lbl);
     }
@@ -4318,7 +5210,7 @@ const SBAH_XLSX = (() => {
       drawSeg(d.due, '#c02a20', baseTip);
 
       if (dayData.length <= 16 || i % 2 === 0 || i === dayData.length - 1) {
-        const xl = svgEl('text', { x: cx + barW / 2, y: H - 14, 'text-anchor': 'middle', fill: '#5b655f', 'font-size': 10 });
+        const xl = svgEl('text', { x: cx + barW / 2, y: H - 14, 'text-anchor': 'middle', fill: 'var(--ink-muted)', 'font-size': 10 });
         xl.textContent = d.date.slice(8);
         svg.appendChild(xl);
       }
@@ -4349,7 +5241,7 @@ const SBAH_XLSX = (() => {
         el('div', { class: 'hbar-track' },
           el('div', { class: 'hbar-fill', style: `width:${Math.max(it.val > 0 ? 3 : 0, (it.val / maxV) * 100).toFixed(1)}%;background:${it.color || '#143b2e'}` })
         ),
-        el('div', { class: 'num', style: 'text-align:right;font-weight:700;color:var(--emerald-900)', text: rs(it.val) })
+        el('div', { class: 'num', style: 'text-align:right;font-weight:700;color:var(--heading)', text: rs(it.val) })
       );
       return row;
     }));
@@ -4386,7 +5278,7 @@ const SBAH_XLSX = (() => {
       svg.appendChild(circle);
       offset += len;
     });
-    const center = svgEl('text', { x: 75, y: 79, 'text-anchor': 'middle', fill: '#0d261e', 'font-size': 12, 'font-weight': 700 });
+    const center = svgEl('text', { x: 75, y: 79, 'text-anchor': 'middle', fill: 'var(--heading)', 'font-size': 12, 'font-weight': 700 });
     center.textContent = Math.round((totals.paid / sum) * 100) + '% Paid';
     svg.appendChild(center);
 
@@ -4967,6 +5859,18 @@ const SBAH_XLSX = (() => {
     const moXrfWt = sumXrfWeight(xMo);
     const allXrfWt = sumXrfWeight(allX);
 
+    try {
+      const quickAn = analyzeLabData('all', mo, 'all');
+      const criticalAlerts = quickAn.alerts.filter(a => a.type === 'typo' || a.type === 'serial' || a.type === 'purity' || a.type === 'aging').length;
+      const effTxt = quickAn.collectionEff === null ? 'Legacy XRF' : `${quickAn.collectionEff.toFixed(1)}% Collected`;
+      $('dash-insights-strip').replaceChildren(
+        el('button', { type: 'button', class: 'hero-stat-pill', text: `Au ${fmtWt(quickAn.goldWt)} · Ag ${fmtWt(quickAn.silverWt)}`, onclick: () => show('analytics') }),
+        el('button', { type: 'button', class: 'hero-stat-pill', text: `Avg Purity: Au ${quickAn.avgAuPct.toFixed(1)}% · Ag ${quickAn.avgAgPct.toFixed(1)}%`, onclick: () => show('analytics') }),
+        el('button', { type: 'button', class: 'hero-stat-pill', text: effTxt, onclick: () => show('analytics') }),
+        el('button', { type: 'button', class: 'hero-stat-pill' + (criticalAlerts ? ' warn' : ''), text: criticalAlerts ? `⚠ ${criticalAlerts} Quality / Aging Alert(s)` : '✓ Lab QC Clean', onclick: () => show('analytics') })
+      );
+    } catch (e) {}
+
     makeKpis('dash-kpis', [
       ["Today's Received", rs(tc.combinedPaid), `${xToday.length} XRF (${fmtWt(todayXrfWt)}) · ${hToday.length} HM`, 'green'],
       [`${monthLabel(mo)} Received`, rs(mc.combinedPaid), `XRF ${rs(mc.xrfStat.paid)} + HM ${rs(mc.hmTotal.paid)}`, 'gold'],
@@ -5420,7 +6324,9 @@ const SBAH_XLSX = (() => {
   function downloadHtmlCopy(r) {
     fill(r);
     const pStyle = $('print-style').outerHTML;
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${r.r}</title>${pStyle}<style>#pg{display:block;margin:0 auto}</style></head><body>${$('pg').outerHTML}</body></html>`;
+    const safeTitle = SBAH_SEC.escHtml(r.r);
+    const certCsp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">`;
+    const html = `<!doctype html><html><head><meta charset="utf-8">${certCsp}<title>${safeTitle}</title>${pStyle}<style>#pg{display:block;margin:0 auto}</style></head><body>${$('pg').outerHTML}</body></html>`;
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
     const a = el('a', { href: url, download: `${r.r.split('/').join('-')} ${r.c}.html` });
     document.body.appendChild(a); a.click(); a.remove();
@@ -6491,6 +7397,611 @@ Record anyway?`, 'Record Anyway', 'primary');
     toast(`Downloaded ${fn}`, 'ok');
   };
 
+  // ====== 7B. THEME CONTROLLER (Modern Web Guidance color-scheme) ======
+  const themeMeta = document.querySelector('meta[name="color-scheme"]');
+  const darkMql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : { matches: false, addEventListener: null };
+  function getStoredTheme() {
+    try {
+      const v = localStorage.getItem('color-scheme');
+      return (v === 'light' || v === 'dark') ? v : null;
+    } catch (e) { return null; }
+  }
+  function getRenderedTheme() {
+    const s = getStoredTheme();
+    if (s) return s;
+    return darkMql.matches ? 'dark' : 'light';
+  }
+  function applyThemePref(pref) {
+    try {
+      if (pref === 'light' || pref === 'dark') localStorage.setItem('color-scheme', pref);
+      else localStorage.removeItem('color-scheme');
+    } catch (e) {}
+    if (themeMeta) themeMeta.content = (pref === 'light' || pref === 'dark') ? pref : 'light dark';
+    syncThemeUi();
+  }
+  function syncThemeUi() {
+    const stored = getStoredTheme();
+    const rendered = getRenderedTheme();
+    const seg = $('theme-pref-seg');
+    if (seg) {
+      seg.querySelectorAll('button').forEach(b => {
+        const t = b.dataset.theme;
+        const active = (t === 'system' && !stored) || t === stored;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (t === 'system') b.textContent = `System (${darkMql.matches ? 'Dark' : 'Light'})`;
+      });
+    }
+    const hint = $('theme-pref-hint');
+    if (hint) {
+      hint.textContent = stored
+        ? `Pinned to ${stored === 'dark' ? 'Obsidian Vault Dark' : 'Warm Alabaster Light'} theme on this PC. Printed certificates stay pure white.`
+        : `Following OS preference (currently ${rendered}). Printed certificates stay pure white with green G7/B19 highlights.`;
+    }
+    const tBtn = $('btn-theme-toggle');
+    if (tBtn) {
+      const isDark = rendered === 'dark';
+      tBtn.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+      tBtn.setAttribute('aria-label', tBtn.title);
+      tBtn.replaceChildren(
+        isDark
+          ? svgEl('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2 },
+              svgEl('circle', { cx: 12, cy: 12, r: 4 }),
+              svgEl('path', { d: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41' })
+            )
+          : svgEl('svg', { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2 },
+              svgEl('path', { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' })
+            )
+      );
+    }
+  }
+  if ($('btn-theme-toggle')) {
+    $('btn-theme-toggle').onclick = () => {
+      const target = getRenderedTheme() === 'dark' ? 'light' : 'dark';
+      const osNow = darkMql.matches ? 'dark' : 'light';
+      applyThemePref(target === osNow ? 'system' : target);
+    };
+  }
+  if ($('theme-pref-seg')) {
+    $('theme-pref-seg').querySelectorAll('button').forEach(b => {
+      b.onclick = () => applyThemePref(b.dataset.theme);
+    });
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === 'color-scheme') {
+      const s = getStoredTheme();
+      if (themeMeta) themeMeta.content = s || 'light dark';
+      syncThemeUi();
+    }
+  });
+  if (darkMql && darkMql.addEventListener) darkMql.addEventListener('change', syncThemeUi);
+  syncThemeUi();
+
+  // ====== 7C. DATA ANALYTICS & QUALITY INTELLIGENCE ======
+  let anCustSort = 'weight';
+  let anAlertFilter = 'all';
+
+  function xrfPurityInfo(r) {
+    const isSilver = String(r && r.m || '').startsWith('SILVER');
+    const idx = isSilver ? 1 : 0;
+    const a = Number(r && r.a && r.a[idx]);
+    const b = Number(r && r.b && r.b[idx]);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a <= 0 || b <= 0) {
+      return { isSilver, idx, r1: NaN, r2: NaN, meanPct: NaN, diffPpt: NaN };
+    }
+    const meanPpt = (a + b) / 2;
+    return { isSilver, idx, r1: a, r2: b, meanPct: meanPpt / 10, diffPpt: Math.round(Math.abs(a - b) * 100) / 100 };
+  }
+
+  function daysBetween(fromIso, toIso) {
+    if (!fromIso || !toIso) return 0;
+    const f = new Date(fromIso + 'T00:00:00');
+    const t = new Date(toIso + 'T00:00:00');
+    return Math.max(0, Math.round((t - f) / 86400000));
+  }
+
+  function countQuickQualityAlerts() {
+    const allX = allXrf();
+    let cnt = 0;
+    allX.forEach(r => {
+      const p = xrfPurityInfo(r);
+      const hasTypo = ['a', 'b'].some(k => Array.isArray(r[k]) && r[k].slice(0, 6).some(v => typeof v === 'number' && v > 1000));
+      if (hasTypo) cnt++;
+      const sm = /\/(\d+)$/.exec(String(r.r || ''));
+      if (sm) {
+        const n = Number(sm[1]);
+        if (n > 10000 || n < 1000) cnt++;
+      }
+      if (Number.isFinite(p.meanPct) && ((p.isSilver && p.meanPct < 30) || (!p.isSilver && p.meanPct < 50))) cnt++;
+    });
+    cnt += allX.filter(xrfDue).length + HM.rows.filter(hmDue).length;
+    return cnt;
+  }
+
+  function analyzeLabData(scope, mo, metalFilter) {
+    const today = iso(new Date());
+    const inPeriod = d => scope !== 'month' || String(d || '').startsWith(mo);
+    const xBase = allXrf().filter(r => inPeriod(xrfDay(r)));
+    const xList = xBase.filter(r => {
+      const isS = String(r.m || '').startsWith('SILVER');
+      if (metalFilter === 'gold') return !isS;
+      if (metalFilter === 'silver') return isS;
+      return true;
+    });
+    const hList = HM.rows.filter(x => inPeriod(x.d));
+    const eList = X.filter(x => inPeriod(x.d));
+    const comb = computeCombinedForRecords(xList, hList, eList);
+    const liveComb = computeCombinedForRecords(allXrf(), HM.rows, X);
+
+    let goldWt = 0, silverWt = 0, goldCnt = 0, silverCnt = 0;
+    let auSum = 0, auCnt = 0, agSum = 0, agCnt = 0;
+    let elevVarCnt = 0, critVarCnt = 0;
+    const dayMap = new Map();
+    const staffMap = new Map();
+    const custMap = new Map();
+    const alerts = [];
+
+    const gBands = [
+      { label: '≥99% Fine', min: 99, max: 101, count: 0, color: '#0f6e43' },
+      { label: '91.6–98.9% (22K)', min: 91.6, max: 99, count: 0, color: '#c59632' },
+      { label: '83.3–91.5% (20–21K)', min: 83.3, max: 91.6, count: 0, color: '#d9a441' },
+      { label: '75–83.2% (18–19K)', min: 75, max: 83.3, count: 0, color: '#4f46e5' },
+      { label: '<75% Lower', min: 0, max: 75, count: 0, color: '#c02a20' }
+    ];
+    const sBands = [
+      { label: '≥90% Fine Ag', min: 90, max: 101, count: 0, color: '#0f6e43' },
+      { label: '70–89.9% Ag', min: 70, max: 90, count: 0, color: '#0b69b3' },
+      { label: '50–69.9% Ag', min: 50, max: 70, count: 0, color: '#9f4f78' },
+      { label: '<50% Low Ag', min: 0, max: 50, count: 0, color: '#c02a20' }
+    ];
+
+    const getCust = name => {
+      const k = up(name) || '-';
+      if (!custMap.has(k)) custMap.set(k, { name: k, xCnt: 0, wt: 0, pSum: 0, pCnt: 0, hPcs: 0, paid: 0, due: 0, free: 0 });
+      return custMap.get(k);
+    };
+
+    const serialNums = [];
+    xList.forEach(r => {
+      const sm = /\/(\d+)$/.exec(String(r.r || ''));
+      if (sm) serialNums.push(Number(sm[1]));
+    });
+    const sortedSer = [...serialNums].sort((a, b) => a - b);
+    const medSerial = sortedSer.length ? sortedSer[Math.floor(sortedSer.length / 2)] : 0;
+
+    xList.forEach(r => {
+      const wt = parseWeight(r);
+      const p = xrfPurityInfo(r);
+      const d = xrfDay(r) || '';
+      if (p.isSilver) { silverWt += wt; silverCnt++; } else { goldWt += wt; goldCnt++; }
+      if (Number.isFinite(p.meanPct)) {
+        if (p.isSilver) {
+          agSum += p.meanPct; agCnt++;
+          const band = sBands.find(b => p.meanPct >= b.min && p.meanPct < b.max) || sBands[sBands.length - 1];
+          band.count++;
+        } else {
+          auSum += p.meanPct; auCnt++;
+          const band = gBands.find(b => p.meanPct >= b.min && p.meanPct < b.max) || gBands[gBands.length - 1];
+          band.count++;
+        }
+      }
+      if (Number.isFinite(p.diffPpt)) {
+        if (p.diffPpt >= 2.5) critVarCnt++;
+        else if (p.diffPpt >= 1.5) elevVarCnt++;
+      }
+
+      if (d) {
+        if (!dayMap.has(d)) dayMap.set(d, { date: d, goldWt: 0, silverWt: 0, count: 0 });
+        const dm = dayMap.get(d);
+        if (p.isSilver) dm.silverWt += wt; else dm.goldWt += wt;
+        dm.count++;
+      }
+
+      const tester = up(r.by) || 'UNASSIGNED';
+      if (!staffMap.has(tester)) staffMap.set(tester, { name: tester, count: 0, gold: 0, silver: 0, wt: 0, varSum: 0, varCnt: 0, nearTol: 0 });
+      const stf = staffMap.get(tester);
+      stf.count++;
+      stf.wt += wt;
+      if (p.isSilver) stf.silver++; else stf.gold++;
+      if (Number.isFinite(p.diffPpt)) {
+        stf.varSum += p.diffPpt;
+        stf.varCnt++;
+        if (p.diffPpt >= 2.0) stf.nearTol++;
+      }
+
+      const cu = getCust(r.c);
+      cu.xCnt++;
+      cu.wt += wt;
+      if (Number.isFinite(p.meanPct)) { cu.pSum += p.meanPct; cu.pCnt++; }
+      const st = xrfStatus(r), f = xrfFee(r);
+      if (st === 'paid') cu.paid = round2(cu.paid + f);
+      else if (st === 'unpaid') cu.due = round2(cu.due + f);
+      else if (st === 'free') cu.free = round2(cu.free + f);
+
+      // Anomaly checks
+      ['a', 'b'].forEach(arrKey => {
+        if (!Array.isArray(r[arrKey])) return;
+        r[arrKey].slice(0, 6).forEach((val, idx) => {
+          if (typeof val === 'number' && val > 1000) {
+            alerts.push({ type: 'typo', sev: 'high', ref: r.r, date: d, customer: r.c || '-', detail: `${E[idx]} reading ${arrKey === 'a' ? '1' : '2'} = ${val} ppt (> 1000 impossible typo)`, rec: r });
+          }
+        });
+      });
+
+      const sm = /\/(\d+)$/.exec(String(r.r || ''));
+      if (sm) {
+        const sn = Number(sm[1]);
+        if (sn > 10000 || sn < 1000 || (medSerial >= 1000 && medSerial <= 10000 && Math.abs(sn - medSerial) > 3500)) {
+          alerts.push({ type: 'serial', sev: 'high', ref: r.r, date: d, customer: r.c || '-', detail: `Out-of-range report serial #${sn} (typical ~${medSerial || 5000})`, rec: r });
+        }
+      }
+
+      if (Number.isFinite(p.meanPct)) {
+        if ((!p.isSilver && p.meanPct < 50) || (p.isSilver && p.meanPct < 30)) {
+          alerts.push({ type: 'purity', sev: 'med', ref: r.r, date: d, customer: r.c || '-', detail: `Low ${p.isSilver ? 'Ag' : 'Au'} purity outlier: ${p.meanPct.toFixed(2)}%`, rec: r });
+        }
+      }
+
+      if (Number.isFinite(p.diffPpt) && p.diffPpt >= 2.5) {
+        alerts.push({ type: 'variance', sev: 'med', ref: r.r, date: d, customer: r.c || '-', detail: `Near-tolerance spread |R1 − R2| = ${p.diffPpt.toFixed(2)} ppt (max 3.0)`, rec: r });
+      }
+
+      if (st === 'unpaid') {
+        const age = daysBetween(d, today);
+        alerts.push({ type: 'aging', sev: age >= 7 ? 'high' : age >= 3 ? 'med' : 'low', ref: r.r, date: d, customer: r.c || '-', detail: `XRF Unpaid ${rs(f)} — ${age} day(s) pending`, rec: r, age });
+      }
+    });
+
+    hList.forEach(x => {
+      const cu = getCust(x.n);
+      cu.hPcs += Number(x.q) || 0;
+      const st = hmStatus(x), a = hmAmt(x);
+      if (st === 'paid') cu.paid = round2(cu.paid + a);
+      else if (st === 'unpaid') cu.due = round2(cu.due + a);
+      else cu.free = round2(cu.free + a);
+      if (st === 'unpaid') {
+        const age = daysBetween(x.d, today);
+        alerts.push({ type: 'aging', sev: age >= 7 ? 'high' : age >= 3 ? 'med' : 'low', ref: `${regMeta(x.g).code} #${x.id}`, date: x.d, customer: x.n || '-', detail: `${regMeta(x.g).label} Unpaid ${rs(a)} — ${age} day(s) pending`, age });
+      }
+    });
+
+    const totalWt = Math.round((goldWt + silverWt) * 1000) / 1000;
+    const activeDays = dayMap.size || 1;
+    const billableTotal = comb.combinedPaid + comb.combinedDue;
+    const collectionEff = billableTotal > 0 ? (comb.combinedPaid / billableTotal) * 100 : null;
+    const expDays = new Set(eList.filter(x => x.k === 'e').map(x => x.d)).size || activeDays;
+    const avgDailyExp = expDays > 0 ? comb.expSum / expDays : 0;
+    const cashRunwayDays = avgDailyExp > 0 ? Math.floor(Math.max(0, liveComb.handCash) / avgDailyExp) : null;
+
+    const sevRank = { high: 0, med: 1, low: 2 };
+    alerts.sort((a, b) => (sevRank[a.sev] ?? 9) - (sevRank[b.sev] ?? 9) || String(b.date).localeCompare(String(a.date)));
+
+    return {
+      scope, mo, metalFilter, xList, hList, eList, comb, liveComb,
+      goldWt: Math.round(goldWt * 1000) / 1000,
+      silverWt: Math.round(silverWt * 1000) / 1000,
+      totalWt, goldCnt, silverCnt,
+      avgAuPct: auCnt ? auSum / auCnt : 0, auCnt,
+      avgAgPct: agCnt ? agSum / agCnt : 0, agCnt,
+      activeDays: dayMap.size,
+      avgReportsPerDay: dayMap.size ? xList.length / dayMap.size : 0,
+      avgWtPerDay: dayMap.size ? totalWt / dayMap.size : 0,
+      collectionEff,
+      avgDailyExp: round2(avgDailyExp),
+      cashRunwayDays,
+      elevVarCnt, critVarCnt,
+      dailyTrend: [...dayMap.values()].sort((a, b) => a.date.localeCompare(b.date)),
+      purityBands: metalFilter === 'silver' ? sBands : metalFilter === 'gold' ? gBands : [...gBands, ...sBands],
+      staffRows: [...staffMap.values()].sort((a, b) => b.count - a.count),
+      customers: [...custMap.values()],
+      alerts
+    };
+  }
+
+  function renderWeightTrendChart(containerId, daily) {
+    const box = $(containerId);
+    if (!daily.length) {
+      box.replaceChildren(el('div', { class: 'empty-state', text: 'No XRF records for this filter.' }));
+      return;
+    }
+    const W = Math.max(460, daily.length * 22 + 64);
+    const H = 230;
+    const padL = 52, padR = 14, padT = 18, padB = 34;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const maxVal = Math.max(100, ...daily.map(d => d.goldWt + d.silverWt));
+    const step = plotW / daily.length;
+    const barW = Math.min(20, Math.max(7, step - 4));
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', style: 'width:100%;height:auto;display:block' });
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH * i / 4);
+      const val = maxVal * (4 - i) / 4;
+      svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }));
+      const lbl = svgEl('text', { x: padL - 6, y: y + 4, 'text-anchor': 'end', fill: 'var(--ink-subtle)', 'font-size': 10 });
+      lbl.textContent = val >= 1000 ? (val / 1000).toFixed(1) + 'kg' : Math.round(val) + 'g';
+      svg.appendChild(lbl);
+    }
+
+    daily.forEach((d, i) => {
+      const x = padL + i * step + (step - barW) / 2;
+      let yTop = padT + plotH;
+      const tip = `${dmy(d.date)} · ${d.count} reports | Gold: ${fmtWt(d.goldWt)} | Silver: ${fmtWt(d.silverWt)}`;
+      const draw = (val, fill) => {
+        if (!val || val <= 0) return;
+        const h = (val / maxVal) * plotH;
+        yTop -= h;
+        const rect = svgEl('rect', { x, y: yTop, width: barW, height: Math.max(1.5, h), fill, rx: 2 });
+        const t = svgEl('title'); t.textContent = tip; rect.appendChild(t);
+        svg.appendChild(rect);
+      };
+      draw(d.goldWt, '#c59632');
+      draw(d.silverWt, '#64748b');
+      if (daily.length <= 16 || i % 2 === 0 || i === daily.length - 1) {
+        const xl = svgEl('text', { x: x + barW / 2, y: H - 14, 'text-anchor': 'middle', fill: 'var(--ink-muted)', 'font-size': 10 });
+        xl.textContent = d.date.slice(8);
+        svg.appendChild(xl);
+      }
+    });
+
+    const legend = el('div', { class: 'chart-legend' },
+      el('span', {}, el('i', { class: 'swatch', style: 'background:#c59632' }), 'Gold Weight (g)'),
+      el('span', {}, el('i', { class: 'swatch', style: 'background:#64748b' }), 'Silver Weight (g)')
+    );
+    box.replaceChildren(svg, legend);
+  }
+
+  function renderPurityBands(containerId, bands) {
+    const box = $(containerId);
+    const maxC = Math.max(1, ...bands.map(b => b.count));
+    const total = bands.reduce((s, b) => s + b.count, 0) || 1;
+    box.replaceChildren(
+      el('div', { class: 'hbar-list' },
+        ...bands.map(b => el('div', { class: 'hbar-row', style: 'grid-template-columns:148px minmax(0,1fr) 82px' },
+          el('div', { style: 'font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text: b.label }),
+          el('div', { class: 'hbar-track' },
+            el('div', { class: 'hbar-fill', style: `width:${b.count ? Math.max(3, (b.count / maxC) * 100) : 0}%;background:${b.color}` })
+          ),
+          el('div', { class: 'num', style: 'text-align:right;font-size:12px;font-weight:700;color:var(--heading)', text: `${b.count} (${Math.round(b.count / total * 100)}%)` })
+        ))
+      )
+    );
+  }
+
+  function renderModeDonut(containerId, comb) {
+    const box = $(containerId);
+    const segs = [
+      { label: 'Cash', val: comb.cashPaid, color: '#0f6e43' },
+      { label: 'UPI', val: comb.upiPaid, color: '#4f46e5' },
+      { label: 'Bank', val: comb.bankPaid, color: '#0b69b3' }
+    ];
+    const sum = segs.reduce((s, x) => s + x.val, 0);
+    if (!sum) {
+      box.replaceChildren(el('div', { class: 'empty-state', text: 'No paid collections in this period.' }));
+      return;
+    }
+    const R = 52, C = 2 * Math.PI * R;
+    const svg = svgEl('svg', { viewBox: '0 0 150 150', width: 138, height: 138 });
+    let offset = 0;
+    segs.forEach(sg => {
+      if (sg.val <= 0) return;
+      const frac = sg.val / sum;
+      const len = frac * C;
+      const c = svgEl('circle', {
+        cx: 75, cy: 75, r: R, fill: 'none', stroke: sg.color, 'stroke-width': 20,
+        'stroke-dasharray': `${len} ${C - len}`, 'stroke-dashoffset': -offset, transform: 'rotate(-90 75 75)'
+      });
+      const t = svgEl('title'); t.textContent = `${sg.label}: ${rs(sg.val)} (${(frac * 100).toFixed(1)}%)`; c.appendChild(t);
+      svg.appendChild(c);
+      offset += len;
+    });
+    const center = svgEl('text', { x: 75, y: 79, 'text-anchor': 'middle', fill: 'var(--heading)', 'font-size': 11.5, 'font-weight': 800 });
+    center.textContent = rs(sum);
+    svg.appendChild(center);
+
+    const list = el('div', { style: 'display:flex;flex-direction:column;gap:8px;flex:1;min-width:170px' },
+      ...segs.map(sg => el('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;background:var(--surface-alt);border:1px solid var(--line);border-radius:8px' },
+        el('span', { style: 'display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600' },
+          el('i', { class: 'swatch', style: `background:${sg.color}` }), sg.label
+        ),
+        el('strong', { class: 'num', style: 'color:var(--heading)', text: `${rs(sg.val)} (${Math.round(sg.val / sum * 100)}%)` })
+      ))
+    );
+    box.replaceChildren(el('div', { style: 'display:flex;align-items:center;gap:20px;flex-wrap:wrap' }, svg, list));
+  }
+
+  function renderAnalytics() {
+    const scope = ($('an-scope') && $('an-scope').value) || 'all';
+    const moEl = $('an-mo');
+    if (moEl) {
+      if (!moEl.value) moEl.value = iso(new Date()).slice(0, 7);
+      moEl.hidden = scope !== 'month';
+    }
+    const mo = (moEl && moEl.value) || iso(new Date()).slice(0, 7);
+    const metal = ($('an-metal') && $('an-metal').value) || 'all';
+    const an = analyzeLabData(scope, mo, metal);
+
+    const gShare = an.totalWt > 0 ? Math.round((an.goldWt / an.totalWt) * 100) : 0;
+    const sShare = an.totalWt > 0 ? 100 - gShare : 0;
+    const karatEq = an.avgAuPct ? ((an.avgAuPct / 100) * 24).toFixed(1) + 'K' : '-';
+    const runwayLbl = an.cashRunwayDays === null ? 'Healthy' : `${an.cashRunwayDays} days`;
+
+    makeKpis('an-kpis', [
+      ['Total Weight Assayed', fmtWt(an.totalWt), `Au ${gShare}% (${an.goldCnt}) · Ag ${sShare}% (${an.silverCnt})`, 'gold'],
+      ['Avg Gold Purity (Au)', an.auCnt ? `${an.avgAuPct.toFixed(2)}%` : '-', `${an.auCnt} sample(s) · ~${karatEq}`, 'green'],
+      ['Avg Silver Purity (Ag)', an.agCnt ? `${an.avgAgPct.toFixed(2)}%` : '-', `${an.agCnt} sample(s)`, ''],
+      ['Daily Throughput', `${an.avgReportsPerDay.toFixed(1)} / day`, `${fmtWt(an.avgWtPerDay)} avg · ${an.activeDays} active day(s)`, ''],
+      ['Collection Efficiency', an.collectionEff === null ? 'N/A' : `${an.collectionEff.toFixed(1)}%`, `Paid ${rs(an.comb.combinedPaid)} · Due ${rs(an.comb.combinedDue)}`, an.collectionEff !== null && an.collectionEff < 95 ? 'red' : 'green'],
+      ['Hand Cash Runway', runwayLbl, `Live ${rs(an.liveComb.handCash)} ÷ ${rs(an.avgDailyExp)}/day exp`, 'indigo']
+    ]);
+
+    renderWeightTrendChart('an-wt-chart', an.dailyTrend);
+    $('an-purity-sub').textContent = metal === 'gold' ? 'Gold karat & fineness bands' : metal === 'silver' ? 'Silver fineness bands' : 'Gold & Silver combined fineness bands';
+    renderPurityBands('an-purity-chart', an.purityBands);
+    renderModeDonut('an-mode-chart', an.comb);
+
+    const regItems = [
+      { label: 'XRF Lab', val: an.comb.xrfStat.paid + an.comb.xrfStat.due, color: '#c59632', go: () => show('saved') },
+      ...allRegs().map(rg => {
+        const s = an.comb.byReg.get(rg.key) || { paid: 0, due: 0, free: 0 };
+        const tot = rg.alwaysFree ? s.free : (s.paid + s.due);
+        return { label: rg.label + (rg.alwaysFree ? ' (Non-Pay)' : ''), val: tot, color: rg.color, go: () => openHallReg(rg.key) };
+      })
+    ];
+    renderHbars('an-reg-bars', regItems, it => it.go());
+
+    // Top 10 Customers
+    const sortedCust = [...an.customers].sort((a, b) => {
+      if (anCustSort === 'paid') return b.paid - a.paid || b.wt - a.wt;
+      if (anCustSort === 'due') return b.due - a.due || b.paid - a.paid;
+      return b.wt - a.wt || b.paid - a.paid;
+    }).slice(0, 10);
+    const maxMetric = Math.max(1, ...sortedCust.map(c => anCustSort === 'paid' ? c.paid : anCustSort === 'due' ? c.due : c.wt));
+
+    buildTable('an-cust-tbl',
+      ['#', 'Customer', 'Share', { label: 'XRF Wt (g)', cls: 'num' }, { label: 'XRF', cls: 'num' }, { label: 'Avg Purity', cls: 'num' }, { label: 'HM Pcs', cls: 'num' }, { label: 'Paid', cls: 'num' }, { label: 'Due', cls: 'num' }, { label: 'Non-Pay', cls: 'num' }],
+      sortedCust.map((c, idx) => {
+        const mv = anCustSort === 'paid' ? c.paid : anCustSort === 'due' ? c.due : c.wt;
+        return [
+          el('span', { class: 'badge ' + (idx < 3 ? 'gold' : ''), text: String(idx + 1) }),
+          el('strong', { text: c.name }),
+          el('div', { class: 'an-inline-bar' },
+            el('div', { class: 'hbar-track' }, el('div', { class: 'hbar-fill', style: `width:${Math.max(mv > 0 ? 4 : 0, mv / maxMetric * 100).toFixed(1)}%;background:${anCustSort === 'due' ? '#c02a20' : anCustSort === 'paid' ? '#0f6e43' : '#c59632'}` }))
+          ),
+          fmtWt(c.wt),
+          c.xCnt,
+          c.pCnt ? `${(c.pSum / c.pCnt).toFixed(2)}%` : '-',
+          c.hPcs,
+          rs(c.paid),
+          c.due > 0 ? el('span', { class: 'text-red', text: rs(c.due) }) : '-',
+          c.free > 0 ? el('span', { class: 'text-indigo', text: rs(c.free) }) : '-'
+        ];
+      }),
+      { emptyTitle: 'No customer data', emptyText: 'Adjust your period or metal filter.' }
+    );
+
+    // Staff QC Matrix
+    $('an-staff-badge').textContent = `${an.staffRows.length} Tester(s) · ${an.critVarCnt} Critical Spread`;
+    buildTable('an-staff-tbl',
+      ['Tester', { label: 'Reports', cls: 'num' }, { label: 'Gold', cls: 'num' }, { label: 'Silver', cls: 'num' }, { label: 'Weight (g)', cls: 'num' }, { label: 'Avg |R1−R2|', cls: 'num' }, { label: '≥2.0 ppt', cls: 'num' }, 'QC Rating'],
+      an.staffRows.map(s => {
+        const avgV = s.varCnt ? s.varSum / s.varCnt : 0;
+        const qc = avgV <= 1.0 ? ['Tight', 'paid'] : avgV <= 1.6 ? ['Good', 'gold'] : ['Review', 'warn'];
+        return [
+          el('strong', { text: s.name }),
+          s.count,
+          s.gold,
+          s.silver,
+          fmtWt(s.wt),
+          s.varCnt ? `${avgV.toFixed(2)} ppt` : '-',
+          s.nearTol > 0 ? el('span', { class: 'text-red', text: String(s.nearTol) }) : '0',
+          el('span', { class: 'badge ' + qc[1], text: qc[0] })
+        ];
+      }),
+      { emptyTitle: 'No staff records', emptyText: 'Assay reports will appear here grouped by Tested By.' }
+    );
+
+    // Alerts Table
+    const critCnt = an.alerts.filter(a => a.sev === 'high').length;
+    $('an-alert-summary').className = 'badge ' + (critCnt ? 'unpaid' : an.alerts.length ? 'warn' : 'paid');
+    $('an-alert-summary').textContent = `${an.alerts.length} Total (${critCnt} High · ${an.elevVarCnt} Moderate 1.5–2.49 ppt)`;
+    const filteredAlerts = an.alerts.filter(a => anAlertFilter === 'all' || a.type === anAlertFilter).slice(0, 120);
+    const typeLbl = { typo: 'Data Typo', serial: 'Serial Anomaly', purity: 'Low Purity', variance: 'Reading Spread', aging: 'Dues Aging' };
+    buildTable('an-alerts-tbl',
+      ['Severity', 'Category', 'Ref', 'Date', 'Customer', 'Finding', 'Action'],
+      filteredAlerts.map(a => [
+        el('span', { class: 'badge ' + (a.sev === 'high' ? 'unpaid' : a.sev === 'med' ? 'warn' : 'reg'), text: a.sev.toUpperCase() }),
+        el('span', { class: 'badge reg', text: typeLbl[a.type] || a.type }),
+        el('span', { class: 'mono', text: a.ref }),
+        dmy(a.date),
+        el('strong', { text: a.customer }),
+        a.detail,
+        a.rec
+          ? el('button', { type: 'button', class: 'sm indigo', text: 'Inspect', onclick: () => { fill(a.rec); show('entry'); } })
+          : el('button', { type: 'button', class: 'sm', text: 'Open Dues', onclick: () => { show('report'); setRepMode('dues'); } })
+      ]),
+      {
+        rowClass: i => filteredAlerts[i].sev === 'high' ? 'due' : '',
+        emptyTitle: 'Zero alerts in this category!',
+        emptyText: 'No anomalies or overdue bills detected.'
+      }
+    );
+  }
+
+  function exportAnalyticsExcel() {
+    const scope = ($('an-scope') && $('an-scope').value) || 'all';
+    const mo = ($('an-mo') && $('an-mo').value) || iso(new Date()).slice(0, 7);
+    const metal = ($('an-metal') && $('an-metal').value) || 'all';
+    const an = analyzeLabData(scope, mo, metal);
+    const periodLbl = scope === 'month' ? monthLabel(mo) : 'All Time';
+
+    const t1 = makeTitleRows('SBAH24 Analytics Summary', `${periodLbl} · Metal: ${up(metal)} · Generated ${whenFmt(Date.now())}`, 3);
+    const sRows = [
+      ...t1.rows,
+      [cx('Metric', S.HEADER), cx('Value', S.HEADER), cx('Notes', S.HEADER)],
+      [cx('Total XRF Weight (g)'), cx(fmtWt(an.totalWt)), cx(`${an.xList.length} total report(s)`)],
+      [cx('Gold Weight (g)'), cx(fmtWt(an.goldWt)), cx(`${an.goldCnt} report(s)`)],
+      [cx('Silver Weight (g)'), cx(fmtWt(an.silverWt)), cx(`${an.silverCnt} report(s)`)],
+      [cx('Avg Gold Purity'), cx(an.auCnt ? `${an.avgAuPct.toFixed(2)}%` : '-'), cx(`${an.auCnt} samples`)],
+      [cx('Avg Silver Purity'), cx(an.agCnt ? `${an.avgAgPct.toFixed(2)}%` : '-'), cx(`${an.agCnt} samples`)],
+      [cx('Active Assaying Days'), cn(an.activeDays), cx(`${an.avgReportsPerDay.toFixed(1)} reports/day`)],
+      [cx('Combined Received'), cn(an.comb.combinedPaid), cx(`Cash ${rs(an.comb.cashPaid)} | UPI ${rs(an.comb.upiPaid)} | Bank ${rs(an.comb.bankPaid)}`)],
+      [cx('Combined Pending Due'), cn(an.comb.combinedDue), cx(an.collectionEff === null ? 'N/A' : `Collection Eff: ${an.collectionEff.toFixed(1)}%`)],
+      [cx('Hand Cash Available (Live)'), cn(an.liveComb.handCash), cx(an.cashRunwayDays === null ? 'Healthy' : `~${an.cashRunwayDays} days runway`)]
+    ];
+
+    const cRows = [
+      [cx('Customer', S.HEADER), cx('XRF Reports', S.HEADER_NUM), cx('XRF Weight (g)', S.HEADER_NUM), cx('Avg Purity %', S.HEADER_NUM), cx('HM Pcs', S.HEADER_NUM), cx('Paid (Rs)', S.HEADER_NUM), cx('Due (Rs)', S.HEADER_NUM), cx('Non-Pay (Rs)', S.HEADER_NUM)]
+    ];
+    [...an.customers].sort((a, b) => b.wt - a.wt).forEach((c, i) => {
+      const z = i % 2 === 1;
+      cRows.push([cx(c.name, z ? S.ZEBRA_TEXT : S.TEXT), cn(c.xCnt), cn(c.wt), cn(c.pCnt ? c.pSum / c.pCnt : 0), cn(c.hPcs), cn(c.paid, z ? S.ZEBRA_CURR : S.CURR), cn(c.due, z ? S.ZEBRA_CURR : S.CURR), cn(c.free, z ? S.ZEBRA_CURR : S.CURR)]);
+    });
+
+    const stRows = [
+      [cx('Tester', S.HEADER), cx('Reports', S.HEADER_NUM), cx('Gold', S.HEADER_NUM), cx('Silver', S.HEADER_NUM), cx('Weight (g)', S.HEADER_NUM), cx('Avg |R1-R2| (ppt)', S.HEADER_NUM), cx('Near Tol (>=2.0)', S.HEADER_NUM)]
+    ];
+    an.staffRows.forEach(s => {
+      stRows.push([cx(s.name), cn(s.count), cn(s.gold), cn(s.silver), cn(s.wt), cn(s.varCnt ? s.varSum / s.varCnt : 0), cn(s.nearTol)]);
+    });
+
+    const aRows = [
+      [cx('Severity', S.HEADER), cx('Category', S.HEADER), cx('Ref', S.HEADER), cx('Date', S.HEADER), cx('Customer', S.HEADER), cx('Finding', S.HEADER)]
+    ];
+    an.alerts.forEach(a => aRows.push([cx(up(a.sev)), cx(up(a.type)), cx(a.ref), cx(dmy(a.date)), cx(a.customer), cx(a.detail)]));
+
+    const fn = `SriBalaji_Analytics_${scope === 'month' ? mo : 'ALL'}_${up(metal)}.xlsx`;
+    SBAH_XLSX.download(fn, [
+      { name: 'Summary', cols: [28, 22, 42], rows: sRows, merges: t1.merges, rowHeights: t1.rowHeights, freezeRow: 4 },
+      { name: 'Customers', cols: [24, 12, 16, 14, 10, 14, 14, 14], rows: cRows, freezeRow: 1 },
+      { name: 'Staff QC', cols: [16, 10, 10, 10, 16, 18, 16], rows: stRows, freezeRow: 1 },
+      { name: 'Quality Alerts', cols: [10, 14, 18, 13, 20, 48], rows: aRows, freezeRow: 1 }
+    ]);
+    addLog('export', scope === 'month' ? mo : 'ALL', 'ANALYTICS EXCEL', `Downloaded ${fn}`);
+    toast(`Downloaded ${fn}`, 'ok');
+  }
+
+  if ($('an-scope')) $('an-scope').onchange = renderAnalytics;
+  if ($('an-mo')) $('an-mo').onchange = renderAnalytics;
+  if ($('an-metal')) $('an-metal').onchange = renderAnalytics;
+  if ($('an-dl-xlsx')) $('an-dl-xlsx').onclick = exportAnalyticsExcel;
+  if ($('an-cust-sort')) {
+    $('an-cust-sort').querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        anCustSort = b.dataset.sort;
+        $('an-cust-sort').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        renderAnalytics();
+      };
+    });
+  }
+  if ($('an-alert-filter')) {
+    $('an-alert-filter').querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        anAlertFilter = b.dataset.af;
+        $('an-alert-filter').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        renderAnalytics();
+      };
+    });
+  }
+
   // ====== 8. AUDIT & HISTORY ======
   const ACT_LABELS = {
     delete: 'XRF Deleted', edit: 'XRF Changed', serial: 'Serial Changed',
@@ -6605,21 +8116,51 @@ Record anyway?`, 'Record Anyway', 'primary');
 
     const staffCnt = activeStaffUsers().length;
     const chain = SBAH_SEC.verifyLogChain(LOG);
+    const cs = (window.__SBAH_CLOUD_STATE__ && window.__SBAH_CLOUD_STATE__()) || {};
+    const adminStrong = SEC.enabled && !!SEC.admin && (!SEC.adminPinLen || SEC.adminPinLen >= 6);
+    const weakPinCount = (SEC.staffUsers || []).filter(u => u.active !== false && u.pinLen && u.pinLen < 6).length;
+    const qAlerts = countQuickQualityAlerts();
     const checks = [
-      ['Admin Account & PIN', SEC.enabled && !!SEC.admin, SEC.enabled && SEC.admin ? `Active: ${up(SEC.adminName || 'ADMIN')}` : 'Setup Recommended'],
-      ['Individual Staff Logins', staffCnt > 0, staffCnt > 0 ? `${staffCnt} active staff user(s)` : 'Click + Add Staff User'],
+      ['Admin Account & PIN Policy', SEC.enabled && !!SEC.admin && adminStrong, SEC.enabled && SEC.admin ? (adminStrong ? `Active: ${up(SEC.adminName || 'ADMIN')}` : 'Upgrade legacy <6 digit PIN') : 'Setup Recommended'],
+      ['Individual Staff Logins', staffCnt > 0 && weakPinCount === 0, staffCnt > 0 ? (weakPinCount ? `${weakPinCount} PIN(s) < 6 chars` : `${staffCnt} active staff user(s)`) : 'Click + Add Staff User'],
       ['Auto Tested By (from Login)', SEC.enabled && !!SEC.admin, SEC.enabled && SEC.admin ? 'Active & Staff-Locked' : 'Activates with PIN Lock'],
       ['Recovery Key Saved', !!SEC.recovery, SEC.recovery ? 'Active' : 'Not Generated'],
-      ['Audit Log Hash Chain', chain.ok, chain.ok ? `Verified (${chain.checked} entries)` : 'Tampering Detected'],
-      ['AES-256 Backup Support', SBAH_SEC.hasSubtle(), SBAH_SEC.hasSubtle() ? 'Available (Includes Users)' : 'Standard JSON only'],
-      ['Formula Injection Defense', true, 'Active in all Excel exports']
+      ['Progressive Brute-Force Lockout', true, '30s → 60s → 120s → 300s backoff'],
+      ['Audit Log Hash Chain', chain.ok, chain.ok ? `Verified (${chain.checked} chained)` : 'Tampering Detected'],
+      ['Cloud Sync & Allowlist', !!(cs.signedIn && cs.syncReady), cs.signedIn ? (cs.isOwner ? `Synced · ${cs.memberCount || 0} extra email(s)` : 'Synced (Authorized Member)') : 'Sign in to enable live sync'],
+      ['AES-256-GCM Encrypted Backups', SBAH_SEC.hasSubtle(), SBAH_SEC.hasSubtle() ? 'Available (Includes Users)' : 'Standard JSON only'],
+      ['CSP + Export Sandbox + Formula Guard', true, 'object-src none · Escaped HTML · Safe Excel'],
+      ['Live Data Quality & Aging', qAlerts === 0, qAlerts === 0 ? 'No anomalies' : `${qAlerts} alert(s) in Analytics`]
     ];
+    const passCnt = checks.filter(c => c[1]).length;
+    const score = Math.round((passCnt / checks.length) * 100);
+    const ringColor = score >= 85 ? '#0f6e43' : score >= 60 ? '#c59632' : '#c02a20';
+    const R = 28, C = 2 * Math.PI * R;
+    const len = (score / 100) * C;
+    const ringSvg = svgEl('svg', { viewBox: '0 0 68 68', width: 68, height: 68 },
+      svgEl('circle', { cx: 34, cy: 34, r: R, fill: 'none', stroke: 'var(--line)', 'stroke-width': 7 }),
+      svgEl('circle', { cx: 34, cy: 34, r: R, fill: 'none', stroke: ringColor, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': `${len} ${C - len}`, transform: 'rotate(-90 34 34)' })
+    );
+    if ($('sec-score-badge')) {
+      $('sec-score-badge').className = 'badge ' + (score >= 85 ? 'paid' : score >= 60 ? 'gold' : 'warn');
+      $('sec-score-badge').textContent = score >= 85 ? 'Hardened' : score >= 60 ? 'Good — Review' : 'Action Needed';
+    }
+    if ($('sec-score-summary')) {
+      $('sec-score-summary').replaceChildren(
+        el('div', { class: 'sec-score-ring' }, ringSvg, el('strong', { text: `${score}%` })),
+        el('div', {},
+          el('div', { style: 'font-weight:800;font-size:14.5px;color:var(--heading)', text: `${passCnt} of ${checks.length} Protections Active` }),
+          el('div', { style: 'font-size:12px;color:var(--ink-muted);margin-top:2px', text: score >= 85 ? 'Strong vault posture across PIN policy, Cloud Sync, backups & audit chain.' : 'Complete highlighted items (Admin PIN 6+, Staff accounts, Recovery Key, Cloud Sign-In) to maximize protection.' })
+        )
+      );
+    }
     $('sec-checklist').replaceChildren(...checks.map(([lbl, good, txt]) =>
       el('div', { class: 'sec-check-item' },
         el('strong', { text: lbl }),
         el('span', { class: 'badge ' + (good ? 'paid' : 'warn'), text: (good ? '✓ ' : '! ') + txt })
       )
     ));
+    syncThemeUi();
 
     $('set-cat-list').replaceChildren(...allRegs().map(rg =>
       el('span', { class: 'badge ' + (rg.custom ? 'gold' : 'reg'), style: 'padding:6px 12px;font-size:12.5px' },
@@ -6631,7 +8172,7 @@ Record anyway?`, 'Record Anyway', 'primary');
   async function setupAdminPinFlow() {
     if (SEC.enabled && SEC.admin && !(await requireAdmin('Edit Admin account'))) return false;
     const nameInp = el('input', { type: 'text', value: up(SEC.adminName || 'ADMIN'), placeholder: 'e.g. AJITH M or OWNER' });
-    const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: SEC.admin ? 'Leave blank to keep current PIN' : 'Min 4 digits / chars' });
+    const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: SEC.admin ? 'Leave blank to keep current PIN' : 'Min 6 digits / chars' });
     const p2 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Re-enter PIN' });
     const err = el('div', { style: 'color:var(--red-700);font-size:12px;font-weight:600' });
     const okRes = await showModal({
@@ -6650,7 +8191,7 @@ Record anyway?`, 'Record Anyway', 'primary');
           validate: () => {
             if (!nameInp.value.trim()) { err.textContent = 'Enter an Admin name.'; return false; }
             if (!SEC.admin || p1.value || p2.value) {
-              if (p1.value.length < 4) { err.textContent = 'PIN must be at least 4 characters.'; return false; }
+              const pErr = SBAH_SEC.pinStrengthError(p1.value); if (pErr) { err.textContent = pErr; return false; }
               if (p1.value !== p2.value) { err.textContent = 'PINs do not match.'; return false; }
             }
             return true;
@@ -6663,10 +8204,12 @@ Record anyway?`, 'Record Anyway', 'primary');
     const pinChanged = !!p1.value;
     if (pinChanged || !SEC.admin) {
       SEC.admin = await SBAH_SEC.hashPin(p1.value, SBAH_SEC.randHex(16));
+      SEC.adminPinLen = p1.value.length;
     }
     SEC.adminName = newName;
     SEC.enabled = true;
     SEC.failedCount = 0;
+    SEC.lockStrikes = 0;
     SEC.lockUntil = 0;
     sessionRole = 'Admin';
     sessionUser = newName;
@@ -6710,7 +8253,7 @@ Record anyway?`, 'Record Anyway', 'primary');
     while (keepAdding) {
       const curStaff = (SEC.staffUsers || []).length;
       const nameInp = el('input', { type: 'text', placeholder: 'e.g. VK, SARAVAN, KUMAR, RAVI' });
-      const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Min 4 digits / chars' });
+      const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Min 6 digits / chars' });
       const p2 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Re-enter PIN' });
       const err = el('div', { style: 'color:var(--red-700);font-size:12px;font-weight:600' });
 
@@ -6743,6 +8286,7 @@ Record anyway?`, 'Record Anyway', 'primary');
         id: 'u_' + SBAH_SEC.randHex(6),
         name: sName,
         pin: pinHash,
+        pinLen: p1.value.length,
         active: true,
         createdAt: Date.now(),
         lastLoginAt: 0
@@ -6762,7 +8306,7 @@ Record anyway?`, 'Record Anyway', 'primary');
     if (!nm) { err.textContent = 'Enter staff user name.'; nameInp.focus(); return false; }
     if (nm === up(SEC.adminName || 'ADMIN')) { err.textContent = 'Name cannot match Admin name.'; nameInp.focus(); return false; }
     if ((SEC.staffUsers || []).some(u => up(u.name) === nm)) { err.textContent = `User "${nm}" already exists.`; nameInp.focus(); return false; }
-    if (p1.value.length < 4) { err.textContent = 'PIN must be at least 4 characters.'; p1.focus(); return false; }
+    const pErr = SBAH_SEC.pinStrengthError(p1.value); if (pErr) { err.textContent = pErr; p1.focus(); return false; }
     if (p1.value !== p2.value) { err.textContent = 'PINs do not match.'; p2.focus(); return false; }
     err.textContent = '';
     return true;
@@ -6789,7 +8333,7 @@ Record anyway?`, 'Record Anyway', 'primary');
 
   async function changeStaffPin(u) {
     if (!(await requireAdmin(`Change PIN for ${u.name}`))) return;
-    const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Min 4 digits / chars' });
+    const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Min 6 digits / chars' });
     const p2 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Re-enter PIN' });
     const err = el('div', { style: 'color:var(--red-700);font-size:12px;font-weight:600' });
     const okRes = await showModal({
@@ -6804,7 +8348,7 @@ Record anyway?`, 'Record Anyway', 'primary');
         {
           label: 'Update PIN', cls: 'primary', value: true,
           validate: () => {
-            if (p1.value.length < 4) { err.textContent = 'PIN must be at least 4 characters.'; return false; }
+            const pErr = SBAH_SEC.pinStrengthError(p1.value); if (pErr) { err.textContent = pErr; return false; }
             if (p1.value !== p2.value) { err.textContent = 'PINs do not match.'; return false; }
             return true;
           }
@@ -6813,6 +8357,7 @@ Record anyway?`, 'Record Anyway', 'primary');
     });
     if (!okRes) return;
     u.pin = await SBAH_SEC.hashPin(p1.value, SBAH_SEC.randHex(16));
+    u.pinLen = p1.value.length;
     saveSec();
     addLog('sec', '-', u.name, `PIN changed for Staff user ${u.name}`);
     toast(`Updated PIN for ${u.name}`, 'ok');
@@ -6903,7 +8448,7 @@ Record anyway?`, 'Record Anyway', 'primary');
     if (SEC.enabled && SEC.strictDelete && !(await requireAdmin('Change lab settings'))) return;
     const v = $('fyv').value.trim();
     if (v && !/^[0-9]{2}-[0-9]{2}$/.test(v)) return toast('Enter year like 26-27 or leave blank for auto.', 'err');
-    const fee = Math.max(0, num($('cfg-fee').value) || 50);
+    const rf = num($('cfg-fee').value); const fee = Number.isFinite(rf) ? Math.max(0, Math.min(1000000, rf)) : 50;
     const oldFy = fy(iso(new Date()));
     try { localStorage.setItem(KEYS.FY, v); } catch (e) { return toast('Could not save FY.', 'err'); }
     FY = v;
@@ -7017,7 +8562,7 @@ Record anyway?`, 'Record Anyway', 'primary');
           customRegs: [...new Map([...(HM.customRegs || []), ...(incomingHm.customRegs || [])].map(c => [up(c.key), c])).values()]
         });
       }
-      if (typeof j.FY === 'string') { FY = j.FY; localStorage.setItem(KEYS.FY, FY); }
+      if (typeof j.FY === 'string') { const rFy = j.FY.trim(); FY = /^[0-9]{2}-[0-9]{2}$/.test(rFy) ? rFy : ''; localStorage.setItem(KEYS.FY, FY); }
       if (j.CFG && typeof j.CFG === 'object') { CFG = { ...CFG, ...j.CFG }; saveCfg(); }
       if (j.SEC_USERS && j.SEC_USERS.admin && Array.isArray(j.SEC_USERS.staffUsers)) {
         SEC = {
@@ -7053,6 +8598,7 @@ Record anyway?`, 'Record Anyway', 'primary');
     saved: ['Saved XRF Reports', 'Search, print, edit & track payments'],
     hall: ['Hallmarking', 'Isolated category registers'],
     report: ['Combined Reports', 'Daily & Monthly XRF + Hallmarking Excel reports'],
+    analytics: ['Data Analytics', 'Bullion volume, purity distribution, QC & anomaly intelligence'],
     customers: ['Non-Payment & Customers', 'Manage permanent never-charge accounts'],
     expenses: ['Expenses & Advance', 'Daily cash outflow & staff advances'],
     changes: ['Audit & History', 'Tamper-evident hash-chained activity log'],
@@ -7067,6 +8613,7 @@ Record anyway?`, 'Record Anyway', 'primary');
       saved: renderSaved,
       hall: renderHall,
       report: renderReport,
+      analytics: renderAnalytics,
       customers: renderCustomers,
       expenses: renderExpenses,
       changes: renderChanges,
@@ -7191,6 +8738,7 @@ Record anyway?`, 'Record Anyway', 'primary');
       }
     },
     openSettings() { show('settings'); },
+    refreshSettings() { if (currentTab === 'settings') renderSettings(); },
     toast(msg, kind) { toast(msg, kind); }
   };
 
@@ -7290,16 +8838,17 @@ Record anyway?`, 'Record Anyway', 'primary');
   }
 
   // Safe document ID helpers matching firestore.rules regex
-  const safeXrfId = r => String(r || '').trim().replace(/\//g, '__').replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 120);
-  const safeHmId = id => String(id ?? '').trim().replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 80);
+  const unreserveId = s => (!s || s === '.' || s === '..' || /^__.*__$/.test(s)) ? ('r_' + s.replace(/^_+|_+$/g, 'id')) : s;
+  const safeXrfId = r => unreserveId(String(r || '').trim().replace(/\//g, '__').replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 120)).slice(0, 120);
+  const safeHmId = id => unreserveId(String(id ?? '').trim().replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 80)).slice(0, 80);
   const clipStr = (v, max) => String(v ?? '').slice(0, max);
-  const isValidEmailStr = e => /^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$/.test(e) && e.length >= 5 && e.length <= 254;
+  const isValidEmailStr = e => e.length >= 5 && e.length <= 254 && !e.includes('..') && /^[a-z0-9]([a-z0-9._%+-]{0,62}[a-z0-9])?@[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,63}$/.test(e);
 
   function safeUpdatedBy() {
     const b = window.__SBAH_BRIDGE__;
     const u = auth.currentUser;
     const raw = (b && b.getState().currentUser) || (u && u.email) || 'Owner';
-    return clipStr(String(raw).trim() || 'Owner', 120);
+    return clipStr(String(raw).replace(/[\r\n]+/g, ' ').trim() || 'Owner', 120);
   }
 
   // Preserve original creator ownerId on updates so firestore.rules immutability passes across different Gmail logins
@@ -7445,6 +8994,10 @@ Record anyway?`, 'Record Anyway', 'primary');
     pendingTimers = {};
     syncReady = false;
     cloudMembers = [];
+    cloudMeta = {};
+    cloudXrf = new Map();
+    cloudHm = new Map();
+    lastMetaJson = { settings: '', sec: '', hm: '', expenses: '', log: '' };
   }
 
   function capArrayJson(arr, maxChars, maxBytes) {
@@ -7550,7 +9103,8 @@ Record anyway?`, 'Record Anyway', 'primary');
       ownerId: docOwnerId(cloudMeta[docId]),
       payloadJson,
       updatedAt: serverTimestamp(),
-      updatedBy: safeUpdatedBy()
+      updatedBy: safeUpdatedBy(),
+      updatedByUid: currentUser ? currentUser.uid : ''
     };
   }
 
@@ -7571,13 +9125,13 @@ Record anyway?`, 'Record Anyway', 'primary');
       if (existingCloud) {
         if (existingCloud.deleted || existingCloud.payloadJson !== json) {
           const ownerId = docOwnerId(existingCloud);
-          const data = { ownerId, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          const data = { ownerId, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
           ops.push({ ref: doc(db, 'sbah_hm', rid), data });
           cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: json, deleted: false });
         }
       } else if (seedJson !== json) {
         const ownerId = currentUser.uid;
-        const data = { ownerId, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        const data = { ownerId, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
         ops.push({ ref: doc(db, 'sbah_hm', rid), data });
         cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: json, deleted: false });
       }
@@ -7588,7 +9142,7 @@ Record anyway?`, 'Record Anyway', 'primary');
           const ex = cloudHm.get(rid);
           if (!ex || !ex.deleted) {
             const ownerId = docOwnerId(ex);
-            const data = { ownerId, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+            const data = { ownerId, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
             ops.push({ ref: doc(db, 'sbah_hm', rid), data });
             cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: '', deleted: true });
           }
@@ -7597,7 +9151,7 @@ Record anyway?`, 'Record Anyway', 'primary');
       cloudHm.forEach((rec, rid) => {
         if (!seenIds.has(rid) && rec && !rec.deleted) {
           const ownerId = docOwnerId(rec);
-          const data = { ownerId, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          const data = { ownerId, rowId: rid, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
           ops.push({ ref: doc(db, 'sbah_hm', rid), data });
           cloudHm.set(rid, { ownerId, rowId: rid, payloadJson: '', deleted: true });
         }
@@ -7616,13 +9170,13 @@ Record anyway?`, 'Record Anyway', 'primary');
       seen.add(id);
       const json = JSON.stringify(rec);
       if (json.length < 2 || json.length > 20000 || utf8Bytes(json) > 40000) return;
-      const key = clipStr(rec.r.trim(), 100);
+      const key = clipStr(rec.r.replace(/[\r\n]+/g, ' ').trim(), 100);
       if (!/\S/.test(key)) return;
       const ex = cloudXrf.get(id);
       if (!ex || ex.deleted || ex.payloadJson !== json) {
         const ownerId = docOwnerId(ex);
         const keepKey = (ex && typeof ex.key === 'string' && ex.key.length > 0) ? ex.key : key;
-        const data = { ownerId, key: keepKey, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        const data = { ownerId, key: keepKey, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
         ops.push({ ref: doc(db, 'sbah_xrf', id), data });
         cloudXrf.set(id, { ownerId, key: keepKey, payloadJson: json, deleted: false });
       }
@@ -7632,7 +9186,7 @@ Record anyway?`, 'Record Anyway', 'primary');
         if (!seen.has(id) && ex && !ex.deleted) {
           const ownerId = docOwnerId(ex);
           const keepKey = clipStr(ex.key || id, 100);
-          const data = { ownerId, key: keepKey, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+          const data = { ownerId, key: keepKey, payloadJson: '', deleted: true, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
           ops.push({ ref: doc(db, 'sbah_xrf', id), data });
           cloudXrf.set(id, { ownerId, key: keepKey, payloadJson: '', deleted: true });
         }
@@ -7649,10 +9203,12 @@ Record anyway?`, 'Record Anyway', 'primary');
     setCloudUi('syncing', 'Syncing…', '');
     try {
       const ops = [];
-      const fyVal = clipStr(st.FY || '', 20);
-      const feeVal = Math.max(0, Math.min(1000000, Number(st.CFG && st.CFG.defaultFee) || 50));
+      const rawFy = String(st.FY || '').trim();
+      const fyVal = /^[0-9]{2}-[0-9]{2}$/.test(rawFy) ? rawFy : '';
+      const rawFeeAll = st.CFG && st.CFG.defaultFee !== undefined && st.CFG.defaultFee !== '' ? Number(st.CFG.defaultFee) : 50;
+      const feeVal = Number.isFinite(rawFeeAll) ? Math.max(0, Math.min(1000000, rawFeeAll)) : 50;
       const settingsOwner = docOwnerId(cloudMeta.settings);
-      const settingsData = { ownerId: settingsOwner, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+      const settingsData = { ownerId: settingsOwner, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
       ops.push({ ref: doc(db, 'sbah_meta', 'settings'), data: settingsData });
       cloudMeta.settings = { ...settingsData };
 
@@ -7699,6 +9255,7 @@ Record anyway?`, 'Record Anyway', 'primary');
       setCloudUi('synced', 'Synced', '');
       b.toast('Local data synced to Cloud Firestore.', 'ok');
     } catch (err) {
+      lastMetaJson = { settings: '', sec: '', hm: '', expenses: '', log: '' };
       const info = handleFirestoreError(err, 'write', 'sbah_meta/xrf/hm');
       setCloudUi('error', 'Sync Error', 'Cloud sync failed: ' + info.error);
     }
@@ -7709,7 +9266,7 @@ Record anyway?`, 'Record Anyway', 'primary');
     const emailEl = $id('cloud-member-email');
     const labelEl = $id('cloud-member-label');
     const email = String((emailEl && emailEl.value) || '').trim().toLowerCase();
-    const label = clipStr(String((labelEl && labelEl.value) || '').trim(), 80);
+    const label = clipStr(String((labelEl && labelEl.value) || '').replace(/[\r\n]+/g, ' ').trim(), 80);
     if (!isValidEmailStr(email)) {
       if (window.__SBAH_BRIDGE__) window.__SBAH_BRIDGE__.toast('Enter a valid Gmail / Google email address.', 'err');
       return;
@@ -7774,7 +9331,12 @@ Record anyway?`, 'Record Anyway', 'primary');
       const st = b ? b.getState() : null;
 
       if (!cloudMeta.settings) {
-        await pushAllLocalToCloud(true);
+        if (isOwnerUser(user)) {
+          await pushAllLocalToCloud(true);
+        } else {
+          setCloudUi('error', 'Waiting for Owner', `Lab workspace has not been initialized yet by the owner (${OWNER_EMAIL}). Ask the owner to sign in once first.`);
+          return;
+        }
       } else {
         // Merge any strictly local-only XRF/HM rows not yet in shared cloud DB
         const mergeOps = [];
@@ -7784,9 +9346,9 @@ Record anyway?`, 'Record Anyway', 'primary');
             const id = safeXrfId(rec.r);
             if (id && !cloudXrf.has(id)) {
               const json = JSON.stringify(rec);
-              const key = clipStr(rec.r.trim(), 100);
+              const key = clipStr(rec.r.replace(/[\r\n]+/g, ' ').trim(), 100);
               if (json.length >= 2 && json.length <= 20000 && utf8Bytes(json) <= 40000 && /\S/.test(key)) {
-                const data = { ownerId: user.uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+                const data = { ownerId: user.uid, key, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: user.uid };
                 mergeOps.push({ ref: doc(db, 'sbah_xrf', id), data });
                 cloudXrf.set(id, { ownerId: user.uid, key, payloadJson: json, deleted: false });
               }
@@ -7797,7 +9359,7 @@ Record anyway?`, 'Record Anyway', 'primary');
             const rid = safeHmId(row.id);
             const json = JSON.stringify(row);
             if (rid && !cloudHm.has(rid) && hseedJsonById.get(rid) !== json && json.length >= 2 && json.length <= 20000 && utf8Bytes(json) <= 40000) {
-              const data = { ownerId: user.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+              const data = { ownerId: user.uid, rowId: rid, payloadJson: json, deleted: false, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: user.uid };
               mergeOps.push({ ref: doc(db, 'sbah_hm', rid), data });
               cloudHm.set(rid, { ownerId: user.uid, rowId: rid, payloadJson: json, deleted: false });
             }
@@ -7817,6 +9379,7 @@ Record anyway?`, 'Record Anyway', 'primary');
       lastSyncAt = Date.now();
       syncReady = true;
       setCloudUi('synced', 'Synced', '');
+      if (window.__SBAH_BRIDGE__ && window.__SBAH_BRIDGE__.refreshSettings) window.__SBAH_BRIDGE__.refreshSettings();
 
       // Real-time listeners for shared lab workspace (all authorized emails stay live in sync both ways!)
       META_IDS.forEach(mid => {
@@ -7927,12 +9490,15 @@ Record anyway?`, 'Record Anyway', 'primary');
     setCloudUi('syncing', 'Syncing…', '');
     try {
       if (kind === 'settings') {
-        const fyVal = clipStr(data && data.fy ? data.fy : '', 20);
-        const feeVal = Math.max(0, Math.min(1000000, Number(data && data.defaultFee) || 50));
+        if (!cloudMeta.settings && !isOwnerUser(currentUser)) { setCloudUi('error', 'Waiting for Owner', `Lab settings must be initialized by owner (${OWNER_EMAIL}) first.`); return; }
+        const rawFy = String(data && data.fy ? data.fy : '').trim();
+        const fyVal = /^[0-9]{2}-[0-9]{2}$/.test(rawFy) ? rawFy : '';
+        const rawFee = data && data.defaultFee !== undefined && data.defaultFee !== '' ? Number(data.defaultFee) : 50;
+        const feeVal = Number.isFinite(rawFee) ? Math.max(0, Math.min(1000000, rawFee)) : 50;
         const keyStr = JSON.stringify({ fy: fyVal, defaultFee: feeVal });
         if (keyStr === lastMetaJson.settings) { setCloudUi('synced', 'Synced', ''); return; }
         const ownerId = docOwnerId(cloudMeta.settings);
-        const payload = { ownerId, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy() };
+        const payload = { ownerId, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
         await setDoc(doc(db, 'sbah_meta', 'settings'), payload);
         cloudMeta.settings = { ...payload };
         lastMetaJson.settings = keyStr;
@@ -7978,11 +9544,18 @@ Record anyway?`, 'Record Anyway', 'primary');
       lastSyncAt = Date.now();
       setCloudUi('synced', 'Synced', '');
     } catch (err) {
+      if (kind in lastMetaJson) lastMetaJson[kind] = '';
       const info = handleFirestoreError(err, 'write', kind);
       setCloudUi('error', 'Sync Error', 'Could not save change to cloud: ' + info.error);
     }
   }
 
+  window.__SBAH_CLOUD_STATE__ = () => ({
+    signedIn: !!currentUser,
+    syncReady: !!syncReady,
+    isOwner: isOwnerUser(currentUser),
+    memberCount: cloudMembers.filter(m => m.active !== false).length
+  });
   window.__SBAH_CLOUD__ = {
     onLocalChange(kind, data) {
       if (!currentUser || !syncReady) return;
