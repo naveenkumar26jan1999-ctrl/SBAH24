@@ -30,7 +30,13 @@
           "description": "Firestore server timestamp of last update."
         }
       },
-      "required": ["email", "label", "active", "addedBy", "updatedAt"]
+      "required": [
+        "email",
+        "label",
+        "active",
+        "addedBy",
+        "updatedAt"
+      ]
     },
     "SettingsDoc": {
       "title": "Lab Settings",
@@ -50,7 +56,9 @@
         },
         "defaultFee": {
           "type": "number",
-          "description": "Default XRF fee in INR."
+          "description": "Default XRF fee in INR.",
+          "minimum": 0,
+          "maximum": 1000000
         },
         "updatedAt": {
           "type": "string",
@@ -68,7 +76,14 @@
           "maxLength": 128
         }
       },
-      "required": ["ownerId", "fy", "defaultFee", "updatedAt", "updatedBy", "updatedByUid"]
+      "required": [
+        "ownerId",
+        "fy",
+        "defaultFee",
+        "updatedAt",
+        "updatedBy",
+        "updatedByUid"
+      ]
     },
     "MetaPayloadDoc": {
       "title": "Serialized Workspace State",
@@ -101,7 +116,13 @@
           "maxLength": 128
         }
       },
-      "required": ["ownerId", "payloadJson", "updatedAt", "updatedBy", "updatedByUid"]
+      "required": [
+        "ownerId",
+        "payloadJson",
+        "updatedAt",
+        "updatedBy",
+        "updatedByUid"
+      ]
     },
     "XrfReportDoc": {
       "title": "XRF Report Record",
@@ -143,7 +164,15 @@
           "maxLength": 128
         }
       },
-      "required": ["ownerId", "key", "payloadJson", "deleted", "updatedAt", "updatedBy", "updatedByUid"]
+      "required": [
+        "ownerId",
+        "key",
+        "payloadJson",
+        "deleted",
+        "updatedAt",
+        "updatedBy",
+        "updatedByUid"
+      ]
     },
     "HallmarkingRowDoc": {
       "title": "Hallmarking Register Row",
@@ -185,7 +214,15 @@
           "maxLength": 128
         }
       },
-      "required": ["ownerId", "rowId", "payloadJson", "deleted", "updatedAt", "updatedBy", "updatedByUid"]
+      "required": [
+        "ownerId",
+        "rowId",
+        "payloadJson",
+        "deleted",
+        "updatedAt",
+        "updatedBy",
+        "updatedByUid"
+      ]
     }
   },
   "firestore": {

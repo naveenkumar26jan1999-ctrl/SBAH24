@@ -8838,11 +8838,11 @@ Record anyway?`, 'Record Anyway', 'primary');
   }
 
   // Safe document ID helpers matching firestore.rules regex
-  const unreserveId = s => (!s || s === '.' || s === '..' || /^__.*__$/.test(s)) ? ('r_' + s.replace(/^_+|_+$/g, 'id')) : s;
+  const unreserveId = s => { if (!s) return ''; return (s === '.' || s === '..' || /^__.*__$/.test(s)) ? ('r_' + (s.replace(/^_+|_+$/g, '') || 'id')) : s; };
   const safeXrfId = r => unreserveId(String(r || '').trim().replace(/\//g, '__').replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 120)).slice(0, 120);
   const safeHmId = id => unreserveId(String(id ?? '').trim().replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 80)).slice(0, 80);
   const clipStr = (v, max) => String(v ?? '').slice(0, max);
-  const isValidEmailStr = e => e.length >= 5 && e.length <= 254 && !e.includes('..') && /^[a-z0-9]([a-z0-9._%+-]{0,62}[a-z0-9])?@[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,63}$/.test(e);
+  const isValidEmailStr = e => e.length >= 5 && e.length <= 254 && !e.includes('..') && /^[a-z0-9_%+.-]{1,64}@/.test(e) && /^([a-z0-9_%+]([a-z0-9_%+-]*[a-z0-9_%+])?)(\.([a-z0-9_%+]([a-z0-9_%+-]*[a-z0-9_%+])?))*@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(e);
 
   function safeUpdatedBy() {
     const b = window.__SBAH_BRIDGE__;
@@ -8886,6 +8886,7 @@ Record anyway?`, 'Record Anyway', 'primary');
   let cloudMembers = [];    // [{ id, email, label, active }]
   let lastMetaJson = { settings: '', sec: '', hm: '', expenses: '', log: '' };
   let lastSyncAt = 0;
+  let authGen = 0;
 
   function renderMemberList() {
     const panel = $id('cloud-members-panel');
@@ -8988,11 +8989,13 @@ Record anyway?`, 'Record Anyway', 'primary');
   }
 
   function clearListeners() {
+    authGen++;
     unsubs.forEach(fn => { try { fn(); } catch (e) {} });
     unsubs = [];
     Object.values(pendingTimers).forEach(t => clearTimeout(t));
     pendingTimers = {};
     syncReady = false;
+    lastSyncAt = 0;
     cloudMembers = [];
     cloudMeta = {};
     cloudXrf = new Map();
@@ -9201,16 +9204,23 @@ Record anyway?`, 'Record Anyway', 'primary');
     if (!b) return;
     const st = b.getState();
     setCloudUi('syncing', 'Syncing…', '');
+    const prevMeta = { ...cloudMeta };
+    const prevXrf = new Map(cloudXrf);
+    const prevHm = new Map(cloudHm);
+    const prevLastJson = { ...lastMetaJson };
     try {
       const ops = [];
-      const rawFy = String(st.FY || '').trim();
-      const fyVal = /^[0-9]{2}-[0-9]{2}$/.test(rawFy) ? rawFy : '';
-      const rawFeeAll = st.CFG && st.CFG.defaultFee !== undefined && st.CFG.defaultFee !== '' ? Number(st.CFG.defaultFee) : 50;
-      const feeVal = Number.isFinite(rawFeeAll) ? Math.max(0, Math.min(1000000, rawFeeAll)) : 50;
-      const settingsOwner = docOwnerId(cloudMeta.settings);
-      const settingsData = { ownerId: settingsOwner, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
-      ops.push({ ref: doc(db, 'sbah_meta', 'settings'), data: settingsData });
-      cloudMeta.settings = { ...settingsData };
+      if (cloudMeta.settings || isOwnerUser(currentUser)) {
+        const rawFy = String(st.FY || '').trim();
+        const fyVal = /^[0-9]{2}-[0-9]{2}$/.test(rawFy) ? rawFy : '';
+        const rawFeeAll = st.CFG && st.CFG.defaultFee != null && st.CFG.defaultFee !== '' ? Number(st.CFG.defaultFee) : 50;
+        const feeVal = Number.isFinite(rawFeeAll) ? Math.max(0, Math.min(1000000, rawFeeAll)) : 50;
+        const settingsOwner = docOwnerId(cloudMeta.settings);
+        const settingsData = { ownerId: settingsOwner, fy: fyVal, defaultFee: feeVal, updatedAt: serverTimestamp(), updatedBy: safeUpdatedBy(), updatedByUid: currentUser ? currentUser.uid : '' };
+        ops.push({ ref: doc(db, 'sbah_meta', 'settings'), data: settingsData });
+        cloudMeta.settings = { ...settingsData };
+        lastMetaJson.settings = JSON.stringify({ fy: fyVal, defaultFee: feeVal });
+      }
 
       // Only the primary owner account can write sbah_meta/sec (Admin/Staff PIN config)
       if (isOwnerUser(currentUser)) {
@@ -9255,7 +9265,10 @@ Record anyway?`, 'Record Anyway', 'primary');
       setCloudUi('synced', 'Synced', '');
       b.toast('Local data synced to Cloud Firestore.', 'ok');
     } catch (err) {
-      lastMetaJson = { settings: '', sec: '', hm: '', expenses: '', log: '' };
+      cloudMeta = prevMeta;
+      cloudXrf = prevXrf;
+      cloudHm = prevHm;
+      lastMetaJson = prevLastJson;
       const info = handleFirestoreError(err, 'write', 'sbah_meta/xrf/hm');
       setCloudUi('error', 'Sync Error', 'Cloud sync failed: ' + info.error);
     }
@@ -9306,6 +9319,7 @@ Record anyway?`, 'Record Anyway', 'primary');
   }
 
   async function initialSyncAndListen(user) {
+    const myGen = ++authGen;
     currentUser = user;
     initHseedIndex();
     setCloudUi('syncing', 'Syncing…', '');
@@ -9316,6 +9330,7 @@ Record anyway?`, 'Record Anyway', 'primary');
         getDocs(collection(db, 'sbah_xrf')),
         getDocs(collection(db, 'sbah_hm'))
       ]);
+      if (myGen !== authGen) return;
 
       cloudMeta = {};
       META_IDS.forEach((mid, idx) => {
@@ -9376,6 +9391,7 @@ Record anyway?`, 'Record Anyway', 'primary');
         applyCloudSnapshotToApp();
       }
 
+      if (myGen !== authGen) return;
       lastSyncAt = Date.now();
       syncReady = true;
       setCloudUi('synced', 'Synced', '');
@@ -9493,7 +9509,7 @@ Record anyway?`, 'Record Anyway', 'primary');
         if (!cloudMeta.settings && !isOwnerUser(currentUser)) { setCloudUi('error', 'Waiting for Owner', `Lab settings must be initialized by owner (${OWNER_EMAIL}) first.`); return; }
         const rawFy = String(data && data.fy ? data.fy : '').trim();
         const fyVal = /^[0-9]{2}-[0-9]{2}$/.test(rawFy) ? rawFy : '';
-        const rawFee = data && data.defaultFee !== undefined && data.defaultFee !== '' ? Number(data.defaultFee) : 50;
+        const rawFee = data && data.defaultFee != null && data.defaultFee !== '' ? Number(data.defaultFee) : 50;
         const feeVal = Number.isFinite(rawFee) ? Math.max(0, Math.min(1000000, rawFee)) : 50;
         const keyStr = JSON.stringify({ fy: fyVal, defaultFee: feeVal });
         if (keyStr === lastMetaJson.settings) { setCloudUi('synced', 'Synced', ''); return; }
@@ -9524,9 +9540,15 @@ Record anyway?`, 'Record Anyway', 'primary');
         cloudMeta.log = { ...payload };
         lastMetaJson.log = logJson;
       } else if (kind === 'xrf') {
+        const prevXrf = new Map(cloudXrf);
         const ops = collectLocalXrfDiffOps(data, true);
-        if (ops.length) await commitBatchOps(ops);
+        if (ops.length) {
+          try { await commitBatchOps(ops); } catch (e) { cloudXrf = prevXrf; throw e; }
+        }
       } else if (kind === 'hm') {
+        const prevHm = new Map(cloudHm);
+        const prevHmMeta = cloudMeta.hm;
+        const prevHmJson = lastMetaJson.hm;
         const ops = collectLocalHmDiffOps(data, true);
         const hmMetaJson = JSON.stringify({
           free: (data && data.free) || [],
@@ -9539,7 +9561,9 @@ Record anyway?`, 'Record Anyway', 'primary');
           cloudMeta.hm = { ...hmDoc };
           lastMetaJson.hm = hmMetaJson;
         }
-        if (ops.length) await commitBatchOps(ops);
+        if (ops.length) {
+          try { await commitBatchOps(ops); } catch (e) { cloudHm = prevHm; if (prevHmMeta) cloudMeta.hm = prevHmMeta; else delete cloudMeta.hm; lastMetaJson.hm = prevHmJson; throw e; }
+        }
       }
       lastSyncAt = Date.now();
       setCloudUi('synced', 'Synced', '');
