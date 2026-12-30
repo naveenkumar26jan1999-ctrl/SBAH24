@@ -2355,6 +2355,16 @@ table.lt tbody tr.total-row td {
 .cloud-err-box a { color: var(--emerald-600); }
 
 /* Data Analytics dedicated styling */
+#an-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#an-reg-bars .hbar-row {
+  grid-template-columns: 205px minmax(0, 1fr) 92px;
+}
+@media screen and (max-width: 960px) {
+  #an-kpis { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+  #an-reg-bars .hbar-row { grid-template-columns: 150px minmax(0, 1fr) 82px; }
+}
 .an-score-bar {
   display: flex;
   align-items: center;
@@ -3556,7 +3566,7 @@ table.lt tbody tr.total-row td {
             <button type="button" class="primary" id="bk-enc">Download Encrypted Backup</button>
             <button type="button" id="bk">Download Standard JSON</button>
           </div>
-          <label class="fld">Restore Backup (<code>.json</code> or <code>.sbah.enc</code>)
+          <label class="fld"><span>Restore Backup (<code>.json</code> or <code>.sbah.enc</code>)</span>
             <input type="file" id="rs" accept=".json,.enc">
           </label>
         </div>
