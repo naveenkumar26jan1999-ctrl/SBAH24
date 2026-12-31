@@ -2866,6 +2866,7 @@ table.lt tbody tr.total-row td {
             <button type="button" class="sm" id="hm-back-hub">← All Categories</button>
             <h3 style="margin:0;font-size:21px;color:var(--emerald-900)" id="hm-ws-title">Hallmarking</h3>
             <span class="badge reg" id="hm-ws-code"></span>
+            <span class="badge gold" id="hm-ws-cust-badge" hidden></span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="excel sm" id="hm-ws-export">Export This Register (.xlsx)</button>
@@ -2883,7 +2884,7 @@ table.lt tbody tr.total-row td {
           </div>
           <div class="grid-form-auto">
             <label class="fld">Date<input type="date" id="hd"></label>
-            <label class="fld">Customer Name<input id="hn" list="ln" placeholder="Customer name" autocomplete="off"></label>
+            <label class="fld" id="hn-wrap">Customer Name<input id="hn" list="ln" placeholder="Customer name" autocomplete="off"></label>
             <label class="fld" id="hh-wrap">Hallmark Mark<input id="hh" list="lh" placeholder="Mark / Stamp"></label>
             <label class="fld" id="hp-wrap">Purity
               <select id="hp">
@@ -4496,6 +4497,46 @@ const SBAH_XLSX = (() => {
   let xrfPayState = { ps: 'paid', pm: 'Cash' };
   let hmPayState = { ps: 'paid', pm: 'Cash' };
 
+  function repairHmRows(rows) {
+    if (!Array.isArray(rows)) return { rows: [], changed: false };
+    let changed = false;
+    const used = new Set();
+    let maxId = rows.reduce((mx, x) => {
+      const v = Number(x && x.id);
+      return (Number.isFinite(v) && v > 0 && v > mx) ? Math.floor(v) : mx;
+    }, 0);
+    const out = rows.map(x => {
+      if (!x || typeof x !== 'object') { changed = true; return null; }
+      const raw = x.id;
+      const numId = (raw === null || raw === undefined || raw === '') ? NaN : Number(raw);
+      if (!Number.isFinite(numId) || numId <= 0 || used.has(numId)) {
+        maxId = Math.max(Date.now(), maxId + 1);
+        used.add(maxId);
+        changed = true;
+        return { ...x, id: maxId };
+      }
+      used.add(numId);
+      if (raw !== numId) { changed = true; return { ...x, id: numId }; }
+      return x;
+    }).filter(Boolean);
+    return { rows: out, changed };
+  }
+
+  function nextHmId() {
+    const used = new Set();
+    let maxId = 0;
+    HM.rows.forEach(x => {
+      const v = (x && x.id !== null && x.id !== undefined && x.id !== '') ? Number(x.id) : NaN;
+      if (Number.isFinite(v) && v > 0) {
+        used.add(Math.floor(v));
+        if (v > maxId) maxId = Math.floor(v);
+      }
+    });
+    let cand = Math.max(Date.now(), maxId + 1);
+    while (used.has(cand)) cand++;
+    return cand;
+  }
+
   function loadAllState() {
     try { FY = localStorage.getItem(KEYS.FY) || ''; } catch (e) {}
     try {
@@ -4520,12 +4561,16 @@ const SBAH_XLSX = (() => {
       if (s) {
         const parsed = SBAH_SEC.safeJsonParse(s);
         if (parsed && Array.isArray(parsed.rows)) {
+          const rep = repairHmRows(parsed.rows);
           HM = {
-            rows: parsed.rows,
+            rows: rep.rows,
             free: Array.isArray(parsed.free) ? parsed.free.map(up).filter(Boolean) : [],
             freeMeta: (parsed.freeMeta && typeof parsed.freeMeta === 'object') ? parsed.freeMeta : {},
             customRegs: Array.isArray(parsed.customRegs) ? parsed.customRegs : []
           };
+          if (rep.changed) {
+            try { localStorage.setItem(KEYS.HM, JSON.stringify(HM)); } catch (e2) {}
+          }
         }
       }
     } catch (e) { hok = false; }
@@ -6486,8 +6531,18 @@ const SBAH_XLSX = (() => {
     $('hm-hub-grid').replaceChildren(...cards);
   }
 
+  const hasEditableCustomer = g => {
+    const k = up(g);
+    return k === 'HALLMARK' || k === 'XRF';
+  };
+  const defaultRegCustomer = g => {
+    const m = regMeta(g);
+    return up((m && m.label) || g);
+  };
+
   function syncHmPaymentUI() {
-    const cust = up($('hn').value);
+    const custEditable = hasEditableCustomer(activeHmReg);
+    const cust = custEditable ? up($('hn').value) : defaultRegCustomer(activeHmReg);
     const regFree = isAlwaysFreeReg(activeHmReg);
     const perm = isFree(cust);
     if (regFree || perm) hmPayState.ps = 'free';
@@ -6501,6 +6556,7 @@ const SBAH_XLSX = (() => {
     $('hm-perm-free').disabled = regFree;
     $('hm-perm-tag').hidden = !(regFree || perm);
     $('hm-perm-tag').textContent = regFree ? 'Always Non-Payment Register' : 'Permanent List';
+    $('hm-perm-box').hidden = !custEditable && !regFree;
     $('hm-perm-box').className = 'perm-box' + ((regFree || perm) ? ' is-free' : '');
 
     $('hm-pay-seg').querySelectorAll('button').forEach(btn => {
@@ -6524,6 +6580,12 @@ const SBAH_XLSX = (() => {
 
   function syncHmFieldLayout() {
     const simple = isXrfTestReg();
+    const custEditable = hasEditableCustomer(activeHmReg);
+    if ($('hn-wrap')) $('hn-wrap').hidden = !custEditable;
+    if ($('hm-ws-cust-badge')) {
+      $('hm-ws-cust-badge').hidden = custEditable;
+      if (!custEditable) $('hm-ws-cust-badge').textContent = `Customer: ${defaultRegCustomer(activeHmReg)} (Default)`;
+    }
     if ($('hh-wrap')) $('hh-wrap').hidden = simple;
     if ($('hp-wrap')) $('hp-wrap').hidden = simple;
     if ($('hq-lbl')) $('hq-lbl').textContent = simple ? 'Quantity' : 'Pieces';
@@ -6531,18 +6593,22 @@ const SBAH_XLSX = (() => {
   }
 
   function hfill(x) {
-    hid = x ? x.id : null;
+    const validEditId = x && x.id !== null && x.id !== undefined && Number.isFinite(Number(x.id)) && Number(x.id) > 0 ? Number(x.id) : null;
+    hid = validEditId;
     syncHmFieldLayout();
     const simple = isXrfTestReg();
-    $('hm-form-title').textContent = x ? `Edit Entry — ${regMeta(activeHmReg).label}` : `Add Entry — ${regMeta(activeHmReg).label}`;
-    $('hadd').textContent = x ? 'Update Entry' : 'Add Entry';
+    const custEditable = hasEditableCustomer(activeHmReg);
+    const defCust = defaultRegCustomer(activeHmReg);
+    $('hm-form-title').textContent = hid !== null ? `Edit Entry — ${regMeta(activeHmReg).label}` : `Add Entry — ${regMeta(activeHmReg).label}`;
+    $('hadd').textContent = hid !== null ? 'Update Entry' : 'Add Entry';
     if (x) {
       $('hd').value = x.d;
       if (!simple && x.p && ![...$('hp').options].some(o => o.value === x.p)) $('hp').add(new Option(x.p));
     }
     for (const [i, k] of [['hn', 'n'], ['hh', 'h'], ['hp', 'p'], ['ha', 'a'], ['hq', 'q'], ['hr', 'r']]) {
-      if (simple && (i === 'hh' || i === 'hp')) $(i).value = '';
-      else $(i).value = x ? x[k] : (i === 'hp' ? '22K' : '');
+      if (i === 'hn' && !custEditable) $(i).value = x ? (x.n || defCust) : defCust;
+      else if (simple && (i === 'hh' || i === 'hp')) $(i).value = '';
+      else $(i).value = x ? (x[k] ?? '') : (i === 'hp' ? '22K' : '');
     }
     $('hm-np-note').value = x?.npNote || '';
     if (x) {
@@ -6591,7 +6657,7 @@ const SBAH_XLSX = (() => {
       if (v === 'f' && hmStatus(x) !== 'free') return false;
       if (sq && !`${x.n} ${x.h} ${x.a} ${x.p} ${dmy(x.d)}`.toUpperCase().includes(sq)) return false;
       return true;
-    }).sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id);
+    }).sort((a, b) => b.d.localeCompare(a.d) || ((Number(b.id) || 0) - (Number(a.id) || 0)));
 
     const T = L.reduce((s, x) => {
       s.q += Number(x.q) || 0;
@@ -6689,7 +6755,7 @@ const SBAH_XLSX = (() => {
   function hmMarkStatus(x, newPs, mode = 'Cash') {
     if (isAlwaysFreeReg(x.g) && newPs !== 'free') return toast('MBS Dies Coin is always Non-Payment.', 'err');
     const updated = { ...x, pd: newPs === 'paid', np: newPs === 'free', ps: newPs, pm: newPs === 'paid' ? mode : '', npNote: newPs === 'free' ? (x.npNote || (isAlwaysFreeReg(x.g) ? 'MBS Dies Coin (Always Non-Payment)' : 'Marked Non-Payment')) : '' };
-    if (!putH({ ...HM, rows: HM.rows.map(y => y.id === x.id ? updated : y) })) return;
+    if (!putH({ ...HM, rows: HM.rows.map(y => Number(y.id) === Number(x.id) ? updated : y) })) return;
     addLog('hedit', `${x.g} ${dmy(x.d)}`, x.n, `Payment: ${hmStatus(x).toUpperCase()} → ${newPs.toUpperCase()} (${rs(hmAmt(x))})`);
     updateSidebarStatus();
     renderCurrent();
@@ -6707,9 +6773,9 @@ const SBAH_XLSX = (() => {
       okCls: 'danger-solid'
     });
     if (!why) return;
-    if (!putH({ ...HM, rows: HM.rows.filter(y => y.id !== x.id) })) return;
+    if (!putH({ ...HM, rows: HM.rows.filter(y => Number(y.id) !== Number(x.id)) })) return;
     addLog('hdel', `${x.g} ${dmy(x.d)}`, x.n, `${why.trim()} (${x.q} ${x.a}, ${rs(hmAmt(x))})`);
-    if (hid === x.id) hfill(null);
+    if (hid !== null && Number(hid) === Number(x.id)) hfill(null);
     updateSidebarStatus();
     renderCurrent();
     toast('Entry deleted', 'ok');
@@ -6763,8 +6829,9 @@ const SBAH_XLSX = (() => {
   bindPaySeg('hm-pay-seg', hmPayState, syncHmPaymentUI);
   bindModePills('hm-pay-mode', hmPayState, syncHmPaymentUI);
   $('hm-perm-free').onchange = async e => {
-    const done = await togglePermanentFree($('hn').value, e.target.checked, $('hm-np-note').value.trim());
-    if (!done) e.target.checked = isFree($('hn').value);
+    const effCust = hasEditableCustomer(activeHmReg) ? $('hn').value : defaultRegCustomer(activeHmReg);
+    const done = await togglePermanentFree(effCust, e.target.checked, $('hm-np-note').value.trim());
+    if (!done) e.target.checked = isFree(effCust);
     else if (e.target.checked) hmPayState.ps = 'free';
     syncHmPaymentUI();
     renderHall();
@@ -6773,15 +6840,21 @@ const SBAH_XLSX = (() => {
 
   $('hadd').onclick = () => {
     if (!activeHmReg) return;
-    const q = num($('hq').value), r = num($('hr').value), n = up($('hn').value);
-    if (!n || !$('hd').value || !(q > 0) || !(r >= 0)) return toast('Enter date, customer name, pieces, and rate.', 'err');
+    const custEditable = hasEditableCustomer(activeHmReg);
+    const defCust = defaultRegCustomer(activeHmReg);
+    const validHid = (hid !== null && hid !== undefined && Number.isFinite(Number(hid)) && Number(hid) > 0) ? Number(hid) : null;
+    const old = validHid !== null ? HM.rows.find(y => y && Number.isFinite(Number(y.id)) && Number(y.id) === validHid) : null;
+    const q = num($('hq').value), r = num($('hr').value);
+    const n = custEditable ? up($('hn').value) : (old ? (old.n || defCust) : defCust);
+    if (!$('hd').value || !(q > 0) || !(r >= 0) || (custEditable && !n)) {
+      return toast(custEditable ? 'Enter date, customer name, pieces/qty, and rate/price.' : 'Enter date, pieces, and rate.', 'err');
+    }
     const regFree = isAlwaysFreeReg(activeHmReg);
     const finalPs = (regFree || isFree(n)) ? 'free' : hmPayState.ps;
-    const nextId = Math.max(Date.now(), ...HM.rows.map(x => Number(x.id) || 0) + 1);
-    const old = HM.rows.find(y => y.id === hid);
+    const rowId = old ? validHid : nextHmId();
     const simple = isXrfTestReg();
     const x = {
-      id: hid || nextId,
+      id: rowId,
       g: activeHmReg,
       d: $('hd').value,
       n,
@@ -6797,14 +6870,19 @@ const SBAH_XLSX = (() => {
       npNote: finalPs === 'free' ? ($('hm-np-note').value.trim() || (regFree ? 'MBS Dies Coin (Always Non-Payment)' : '')) : '',
       by: old ? (old.by || '') : (SEC.enabled && SEC.admin ? currentUserName() : '')
     };
-    if (!putH({ ...HM, rows: old ? HM.rows.map(y => y.id === hid ? x : y) : [...HM.rows, x] })) return;
+    const nextRows = old
+      ? HM.rows.map(y => (y && Number(y.id) === validHid) ? x : y)
+      : [...HM.rows, x];
+    if (!putH({ ...HM, rows: nextRows })) return;
     if (old) {
       addLog('hedit', `${x.g} ${dmy(x.d)}`, n, `Updated (${x.q} ${x.a}, Rs ${hmAmt(x)}, ${finalPs})`);
       hfill(null);
       toast('Entry updated', 'ok');
     } else {
+      hid = null;
       addLog('hedit', `${x.g} ${dmy(x.d)}`, n, `Added (${x.q} ${x.a}, Rs ${hmAmt(x)}, ${finalPs})`);
       ['hh', 'ha', 'hq', 'hm-np-note'].forEach(i => $(i).value = '');
+      if (!custEditable) $('hn').value = defCust;
       hmPayState.ps = (regFree || isFree(n)) ? 'free' : 'paid';
       syncHmPaymentUI();
       (simple ? $('ha') : $('hh')).focus();
@@ -8564,7 +8642,9 @@ Record anyway?`, 'Record Anyway', 'primary');
 
       if (incomingExp) putX(incomingExp);
       if (incomingHm) {
-        const rowMap = new Map([...incomingHm.rows, ...HM.rows].map(x => [x.id, x]));
+        const incRep = repairHmRows(incomingHm.rows);
+        const curRep = repairHmRows(HM.rows);
+        const rowMap = new Map([...incRep.rows, ...curRep.rows].map(x => [x.id, x]));
         putH({
           rows: [...rowMap.values()],
           free: [...new Set([...(HM.free || []), ...((incomingHm.free) || []).map(up)])],
@@ -8711,8 +8791,9 @@ Record anyway?`, 'Record Anyway', 'primary');
           try { localStorage.setItem(KEYS.EXP, JSON.stringify(X)); } catch (e) {}
         }
         if (patch.HM && Array.isArray(patch.HM.rows)) {
+          const rep = repairHmRows(patch.HM.rows);
           HM = {
-            rows: patch.HM.rows,
+            rows: rep.rows,
             free: [...new Set((patch.HM.free || []).map(up).filter(Boolean))],
             freeMeta: (patch.HM.freeMeta && typeof patch.HM.freeMeta === 'object') ? patch.HM.freeMeta : {},
             customRegs: Array.isArray(patch.HM.customRegs) ? patch.HM.customRegs : []
