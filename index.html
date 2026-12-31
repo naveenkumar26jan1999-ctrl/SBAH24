@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
 <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=(s==="light"||s==="dark")?s:"light dark";}catch(e){}</script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://www.googletagmanager.com https://apis.google.com; style-src 'unsafe-inline'; img-src data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://lh3.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src https://sbah24-bec5c.firebaseapp.com https://accounts.google.com; object-src 'none'; form-action 'none'; base-uri 'none';">
@@ -2504,7 +2505,7 @@ table.lt tbody tr.total-row td {
         <select id="lock-user" aria-label="Select User"></select>
       </label>
       <label class="fld" style="text-align:left;margin-bottom:4px">PIN
-        <input id="lock-pin" class="pin-input" type="password" inputmode="numeric" placeholder="••••" maxlength="20" aria-label="PIN">
+        <input id="lock-pin" class="pin-input" type="password" inputmode="numeric" placeholder="••••••" maxlength="32" autocomplete="current-password" aria-label="PIN">
       </label>
       <p class="lock-err" id="lock-err"></p>
       <button type="submit" class="primary lg" style="width:100%;margin-top:8px" id="lock-submit">Unlock Software</button>
@@ -2714,12 +2715,12 @@ table.lt tbody tr.total-row td {
                 </div>
               </label>
               <label class="fld" style="grid-column:1/-1">Client Name
-                <input id="c" list="cl" placeholder="Enter or pick client name" autocomplete="off">
+                <input id="c" list="cl" placeholder="Enter or pick client name" maxlength="120" autocomplete="off">
                 <span class="client-hint" id="c-hint"></span>
               </label>
               <datalist id="cl"></datalist>
-              <label class="fld">Place<input id="p" placeholder="e.g. KRISHNAGIRI"></label>
-              <label class="fld">Weight (gm)<input id="w" inputmode="decimal" placeholder="e.g. 12.540"></label>
+              <label class="fld">Place<input id="p" placeholder="e.g. KRISHNAGIRI" maxlength="80"></label>
+              <label class="fld">Weight (gm)<input id="w" inputmode="decimal" placeholder="e.g. 12.540" maxlength="32"></label>
               <label class="fld">Metal Type
                 <select id="m">
                   <option>GOLD BAR</option>
@@ -2729,10 +2730,10 @@ table.lt tbody tr.total-row td {
                   <option>FINE GOLD</option>
                 </select>
               </label>
-              <label class="fld">Black No<input id="k"></label>
-              <label class="fld">Description<input id="ds" placeholder="TESTING"></label>
+              <label class="fld">Black No<input id="k" maxlength="40"></label>
+              <label class="fld">Description<input id="ds" placeholder="TESTING" maxlength="80"></label>
               <label class="fld">Tested By
-                <input id="by" list="staff-list" placeholder="Auto-filled from login" autocomplete="off">
+                <input id="by" list="staff-list" placeholder="Auto-filled from login" maxlength="60" autocomplete="off">
                 <datalist id="staff-list"></datalist>
                 <span class="client-hint" id="by-hint"></span>
               </label>
@@ -2764,7 +2765,7 @@ table.lt tbody tr.total-row td {
               </div>
               <div id="xrf-np-wrap" hidden>
                 <label class="fld">Non-Payment Reason
-                  <input id="xrf-np-note" placeholder="e.g. Permanent VIP / Internal / Re-test">
+                  <input id="xrf-np-note" maxlength="160" placeholder="e.g. Permanent VIP / Internal / Re-test">
                 </label>
               </div>
             </div>
@@ -2884,8 +2885,8 @@ table.lt tbody tr.total-row td {
           </div>
           <div class="grid-form-auto">
             <label class="fld">Date<input type="date" id="hd"></label>
-            <label class="fld" id="hn-wrap">Customer Name<input id="hn" list="ln" placeholder="Customer name" autocomplete="off"></label>
-            <label class="fld" id="hh-wrap">Hallmark Mark<input id="hh" list="lh" placeholder="Mark / Stamp"></label>
+            <label class="fld" id="hn-wrap">Customer Name<input id="hn" list="ln" placeholder="Customer name" maxlength="120" autocomplete="off"></label>
+            <label class="fld" id="hh-wrap">Hallmark Mark<input id="hh" list="lh" placeholder="Mark / Stamp" maxlength="60"></label>
             <label class="fld" id="hp-wrap">Purity
               <select id="hp">
                 <option>22K</option>
@@ -2898,7 +2899,7 @@ table.lt tbody tr.total-row td {
                 <option value="">-</option>
               </select>
             </label>
-            <label class="fld">Article<input id="ha" list="la" placeholder="e.g. CHAIN, COIN"></label>
+            <label class="fld">Article<input id="ha" list="la" placeholder="e.g. CHAIN, COIN" maxlength="80"></label>
             <label class="fld"><span id="hq-lbl">Pieces</span><input id="hq" type="number" min="1" step="1"></label>
             <label class="fld"><span id="hr-lbl">Rate per Pc (Rs)</span><input id="hr" type="number" min="0" step="0.5"></label>
           </div>
@@ -2924,7 +2925,7 @@ table.lt tbody tr.total-row td {
                 </div>
                 <div id="hm-np-wrap" hidden>
                   <label class="fld">Non-Payment Reason
-                    <input id="hm-np-note" placeholder="e.g. Always free / Internal / Sample">
+                    <input id="hm-np-note" placeholder="e.g. Always free / Internal / Sample" maxlength="160">
                   </label>
                 </div>
                 <div class="perm-box" id="hm-perm-box">
@@ -3469,7 +3470,7 @@ table.lt tbody tr.total-row td {
             <span class="badge" id="sec-status-badge">Not Configured</span>
           </div>
           <p style="margin:0 0 12px;font-size:12.5px;color:var(--ink-muted)">
-            All Admin and Staff PINs (min 6 digits/chars for new or changed PINs) are individually salted and hashed locally (PBKDF2-SHA256 / iterated SHA-256). 5 failed attempts trigger progressive lockout (30s → 60s → 120s → 300s).
+            All Admin and Staff PINs (min 6 digits/chars for new or changed PINs) are individually salted and hashed with PBKDF2-SHA256 (600,000 iterations, OWASP recommended; auto-upgrades legacy hashes on login). 5 failed attempts trigger progressive lockout (30s → 60s → 120s → 300s).
           </p>
           <div class="grid-form-2">
             <button type="button" class="primary" id="sec-set-admin">Set / Edit Admin Account</button>
@@ -3731,22 +3732,35 @@ const SBAH_SEC = (() => {
     return typeof crypto !== 'undefined' && !!crypto.subtle;
   }
 
+  const PIN_ITERS_V3 = 600000;
+  const PIN_ITERS_V2 = 120000;
+
   async function hashPin(pin, salt, preferAlgo) {
     const cleanSalt = String(salt);
     const cleanPin = String(pin);
-    const wantPbkdf = preferAlgo ? preferAlgo === 'pbkdf2-sha256' : hasSubtle();
-    if (wantPbkdf && hasSubtle()) {
+    const targetAlgo = preferAlgo || (hasSubtle() ? 'pbkdf2-sha256-600k' : 'js-sha256-4k');
+    if ((targetAlgo === 'pbkdf2-sha256-600k' || targetAlgo === 'pbkdf2-sha256') && hasSubtle()) {
+      const isV3 = targetAlgo === 'pbkdf2-sha256-600k';
       const km = await crypto.subtle.importKey('raw', utf8(cleanPin), 'PBKDF2', false, ['deriveBits']);
       const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: utf8('SBAH-V2:' + cleanSalt), iterations: 120000, hash: 'SHA-256' },
+        {
+          name: 'PBKDF2',
+          salt: utf8((isV3 ? 'SBAH-V3:' : 'SBAH-V2:') + cleanSalt),
+          iterations: isV3 ? PIN_ITERS_V3 : PIN_ITERS_V2,
+          hash: 'SHA-256'
+        },
         km, 256
       );
-      return { algo: 'pbkdf2-sha256', salt: cleanSalt, hash: toHex(new Uint8Array(bits)) };
+      return { algo: targetAlgo, salt: cleanSalt, hash: toHex(new Uint8Array(bits)) };
     }
     // Pure-JS fallback for environments without crypto.subtle
     let h = sha256Hex('SBAH-V2:' + cleanSalt + ':' + cleanPin);
     for (let i = 0; i < 4000; i++) h = sha256Hex(h + ':' + cleanSalt + ':' + i);
     return { algo: 'js-sha256-4k', salt: cleanSalt, hash: h };
+  }
+
+  function needsRehash(record) {
+    return !record || (hasSubtle() && record.algo !== 'pbkdf2-sha256-600k');
   }
 
   async function verifyPin(pin, record) {
@@ -3815,15 +3829,15 @@ const SBAH_SEC = (() => {
     crypto.getRandomValues(iv);
     const km = await crypto.subtle.importKey('raw', utf8(password), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
       km, { name: 'AES-GCM', length: 256 }, false, ['encrypt']
     );
     const plain = utf8(JSON.stringify(payloadObj));
     const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
     return JSON.stringify({
       format: 'SBAH-ENCRYPTED-BACKUP',
-      version: 2,
-      kdf: 'PBKDF2-SHA256-200000',
+      version: 3,
+      kdf: 'PBKDF2-SHA256-600000',
       cipher: 'AES-256-GCM',
       salt: b64enc(salt),
       iv: b64enc(iv),
@@ -3842,9 +3856,10 @@ const SBAH_SEC = (() => {
     const salt = b64dec(env.salt);
     const iv = b64dec(env.iv);
     const data = b64dec(env.data);
+    const iters = (env.version >= 3 || env.kdf === 'PBKDF2-SHA256-600000') ? 600000 : 200000;
     const km = await crypto.subtle.importKey('raw', utf8(password), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt, iterations: iters, hash: 'SHA-256' },
       km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
     );
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
@@ -3885,6 +3900,8 @@ const SBAH_SEC = (() => {
     encryptBackup,
     decryptBackup,
     escHtml,
+    cleanText: (v, max = 200) => String(v ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim().slice(0, max),
+    needsRehash,
     pinStrengthError
   };
 })();
@@ -4975,10 +4992,18 @@ const SBAH_XLSX = (() => {
     SEC.failedCount = 0;
     SEC.lockStrikes = 0;
     SEC.lockUntil = 0;
+    const csNow = (window.__SBAH_CLOUD_STATE__ && window.__SBAH_CLOUD_STATE__()) || {};
+    const canWriteSec = !csNow.signedIn || csNow.isOwner;
     if (matched.id === 'admin') {
       SEC.adminLastLoginAt = Date.now();
+      if (canWriteSec && SBAH_SEC.needsRehash(SEC.admin)) {
+        try { SEC.admin = await SBAH_SEC.hashPin(pin, SBAH_SEC.randHex(16)); } catch (e) {}
+      }
     } else if (matched.staffRef) {
       matched.staffRef.lastLoginAt = Date.now();
+      if (canWriteSec && SBAH_SEC.needsRehash(matched.staffRef.pin)) {
+        try { matched.staffRef.pin = await SBAH_SEC.hashPin(pin, SBAH_SEC.randHex(16)); } catch (e) {}
+      }
     }
     lastLockUserId = matched.id;
     saveSec();
@@ -6236,12 +6261,12 @@ const SBAH_XLSX = (() => {
       s: edit ? edit.s : `SABH/${fy(t)}/${n}`,
       t,
       d: edit && edit.t === t ? edit.d : t,
-      w: $('w').value,
-      c: cust,
-      p: up($('p').value),
-      m: $('m').value,
-      k: $('k').value,
-      ds: $('ds').value,
+      w: SBAH_SEC.cleanText($('w').value, 32),
+      c: SBAH_SEC.cleanText(cust, 120),
+      p: SBAH_SEC.cleanText(up($('p').value), 80),
+      m: SBAH_SEC.cleanText($('m').value, 40),
+      k: SBAH_SEC.cleanText($('k').value, 40),
+      ds: SBAH_SEC.cleanText($('ds').value, 80),
       by: testedBy,
       enteredBy: edit ? (edit.enteredBy || testedBy) : (SEC.enabled ? currentUserName() : testedBy),
       editedBy: edit ? (SEC.enabled ? currentUserName() : testedBy) : undefined,
@@ -6374,19 +6399,6 @@ const SBAH_XLSX = (() => {
     updateSidebarStatus();
     renderCurrent();
     toast(`Deleted ${r.r}`, 'ok');
-  }
-
-  function downloadHtmlCopy(r) {
-    fill(r);
-    const pStyle = $('print-style').outerHTML;
-    const safeTitle = SBAH_SEC.escHtml(r.r);
-    const certCsp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">`;
-    const html = `<!doctype html><html><head><meta charset="utf-8">${certCsp}<title>${safeTitle}</title>${pStyle}<style>#pg{display:block;margin:0 auto}</style></head><body>${$('pg').outerHTML}</body></html>`;
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-    const a = el('a', { href: url, download: `${r.r.split('/').join('-')} ${r.c}.html` });
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    addLog('export', r.r, r.c, 'Downloaded HTML certificate copy');
   }
 
   function getFilteredSaved() {
@@ -6858,9 +6870,9 @@ const SBAH_XLSX = (() => {
       g: activeHmReg,
       d: $('hd').value,
       n,
-      h: simple ? '' : up($('hh').value),
-      p: simple ? '' : $('hp').value,
-      a: up($('ha').value),
+      h: simple ? '' : SBAH_SEC.cleanText(up($('hh').value), 60),
+      p: simple ? '' : SBAH_SEC.cleanText($('hp').value, 20),
+      a: SBAH_SEC.cleanText(up($('ha').value), 80),
       q,
       r,
       pd: finalPs === 'paid',
@@ -8216,8 +8228,8 @@ Record anyway?`, 'Record Anyway', 'primary');
       ['Progressive Brute-Force Lockout', true, '30s → 60s → 120s → 300s backoff'],
       ['Audit Log Hash Chain', chain.ok, chain.ok ? `Verified (${chain.checked} chained)` : 'Tampering Detected'],
       ['Cloud Sync & Allowlist', !!(cs.signedIn && cs.syncReady), cs.signedIn ? (cs.isOwner ? `Synced · ${cs.memberCount || 0} extra email(s)` : 'Synced (Authorized Member)') : 'Sign in to enable live sync'],
-      ['AES-256-GCM Encrypted Backups', SBAH_SEC.hasSubtle(), SBAH_SEC.hasSubtle() ? 'Available (Includes Users)' : 'Standard JSON only'],
-      ['CSP + Export Sandbox + Formula Guard', true, 'object-src none · Escaped HTML · Safe Excel'],
+      ['AES-256-GCM + OWASP 600k PBKDF2', SBAH_SEC.hasSubtle(), SBAH_SEC.hasSubtle() ? '600k iterations (v2/v3 compat)' : 'Standard JSON only'],
+      ['CSP + Zero XSS Sinks + Formula Guard', true, 'object-src none · No inner/outerHTML · Safe Excel'],
       ['Live Data Quality & Aging', qAlerts === 0, qAlerts === 0 ? 'No anomalies' : `${qAlerts} alert(s) in Analytics`]
     ];
     const passCnt = checks.filter(c => c[1]).length;
@@ -8260,8 +8272,8 @@ Record anyway?`, 'Record Anyway', 'primary');
   async function setupAdminPinFlow() {
     if (SEC.enabled && SEC.admin && !(await requireAdmin('Edit Admin account'))) return false;
     const nameInp = el('input', { type: 'text', value: up(SEC.adminName || 'ADMIN'), placeholder: 'e.g. AJITH M or OWNER' });
-    const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: SEC.admin ? 'Leave blank to keep current PIN' : 'Min 6 digits / chars' });
-    const p2 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Re-enter PIN' });
+    const p1 = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '32', placeholder: SEC.admin ? 'Leave blank to keep current PIN' : 'Min 6 digits / chars' });
+    const p2 = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '32', placeholder: 'Re-enter PIN' });
     const err = el('div', { style: 'color:var(--red-700);font-size:12px;font-weight:600' });
     const okRes = await showModal({
       title: SEC.admin ? 'Edit Admin Account' : 'Setup Admin Account',
@@ -8341,8 +8353,8 @@ Record anyway?`, 'Record Anyway', 'primary');
     while (keepAdding) {
       const curStaff = (SEC.staffUsers || []).length;
       const nameInp = el('input', { type: 'text', placeholder: 'e.g. VK, SARAVAN, KUMAR, RAVI' });
-      const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Min 6 digits / chars' });
-      const p2 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Re-enter PIN' });
+      const p1 = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '32', placeholder: 'Min 6 digits / chars' });
+      const p2 = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '32', placeholder: 'Re-enter PIN' });
       const err = el('div', { style: 'color:var(--red-700);font-size:12px;font-weight:600' });
 
       const choice = await showModal({
@@ -8421,8 +8433,8 @@ Record anyway?`, 'Record Anyway', 'primary');
 
   async function changeStaffPin(u) {
     if (!(await requireAdmin(`Change PIN for ${u.name}`))) return;
-    const p1 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Min 6 digits / chars' });
-    const p2 = el('input', { type: 'password', inputmode: 'numeric', placeholder: 'Re-enter PIN' });
+    const p1 = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '32', placeholder: 'Min 6 digits / chars' });
+    const p2 = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '32', placeholder: 'Re-enter PIN' });
     const err = el('div', { style: 'color:var(--red-700);font-size:12px;font-weight:600' });
     const okRes = await showModal({
       title: `Change PIN — ${u.name}`,
@@ -8924,7 +8936,8 @@ Record anyway?`, 'Record Anyway', 'primary');
           : []
       }
     };
-    console.error('Firestore Error: ', JSON.stringify(errInfo));
+    const safeCode = (error && typeof error === 'object' && error.code) ? String(error.code) : 'sync-error';
+    console.error('Cloud sync error:', operationType, safeCode);
     return errInfo;
   }
 
