@@ -2482,7 +2482,7 @@ table.lt tbody tr.total-row td {
 }
 
 /* =====================================================================
-   3D Neumorphic Soft UI — Login / PIN Lock Screen
+   3D Neumorphic Soft UI — Desktop Split Login & Animated Vault Lock
    Light: Warm Alabaster Stone & Sovereign Emerald
    Dark:  Obsidian Emerald Vault & Burnished Gold
    ===================================================================== */
@@ -2498,38 +2498,57 @@ table.lt tbody tr.total-row td {
   border: 0;
 }
 
+html:has(#lock-screen:not([hidden])),
+body:has(#lock-screen:not([hidden])) {
+  overflow: hidden;
+}
+
 #lock-screen {
   --neu-bg: #e7e3da;
   --neu-surface: #eae6dd;
-  --neu-grad-hi: #f2eee6;
+  --neu-grad-hi: #f3efe7;
   --neu-grad-lo: #ded9ce;
+  --neu-stage-hi: #e2ddd3;
+  --neu-stage-lo: #eae6dc;
+  --neu-divider: rgba(154, 144, 126, 0.34);
   --neu-hi: rgba(255, 255, 255, 0.94);
   --neu-hi-soft: rgba(255, 255, 255, 0.72);
-  --neu-lo: rgba(154, 144, 126, 0.56);
-  --neu-lo-deep: rgba(132, 122, 104, 0.48);
-  --neu-rim-hi: rgba(255, 255, 255, 0.85);
-  --neu-rim-lo: rgba(160, 150, 132, 0.28);
+  --neu-lo: rgba(150, 140, 122, 0.54);
+  --neu-lo-deep: rgba(128, 118, 100, 0.44);
+  --neu-rim-hi: rgba(255, 255, 255, 0.88);
+  --neu-rim-lo: rgba(154, 144, 126, 0.28);
   --neu-heading: #0a241b;
   --neu-ink: #17241e;
   --neu-muted: #4b5751;
   --neu-subtle: #55615b;
   --neu-accent: #114332;
-  --neu-accent-hi: #1a5843;
+  --neu-accent-hi: #1b5b45;
   --neu-accent-lo: #0c2f23;
   --neu-accent-ink: #f7faf8;
-  --neu-accent-glow: rgba(17, 67, 50, 0.34);
+  --neu-accent-glow: rgba(17, 67, 50, 0.32);
   --neu-gold: #7b540c;
+  --neu-gold-bright: #c59632;
   --neu-gold-rim: rgba(197, 150, 50, 0.46);
   --neu-dot-on: #126944;
   --neu-dot-glow: rgba(18, 105, 68, 0.42);
+  --neu-ring-track: rgba(145, 136, 118, 0.28);
+  --neu-metal-hi: #f6f4ef;
+  --neu-metal-lo: #b8b1a3;
+  --neu-metal-stroke: #8e8677;
+  --neu-body-hi: #1d5d46;
+  --neu-body-lo: #0d3225;
+  --neu-keyhole: #e7c677;
   --neu-err: #a11d14;
-  --neu-err-ring: rgba(161, 29, 20, 0.32);
-  --neu-warn: #7d4706;
+  --neu-err-ring: rgba(161, 29, 20, 0.34);
+  --neu-ok: #0c623d;
+  --neu-ok-glow: rgba(12, 98, 61, 0.34);
   --neu-focus: #114332;
-  --neu-pill-bg: #e4dfd5;
-  --neu-ambient-1: rgba(255, 252, 244, 0.9);
+  --neu-pill-bg: #e3ded4;
+  --neu-ambient-1: rgba(255, 252, 244, 0.92);
   --neu-ambient-2: rgba(197, 150, 50, 0.14);
   --neu-ambient-3: rgba(17, 67, 50, 0.11);
+  --unlock-p: 0;
+  --unlock-deg: 0deg;
 
   position: fixed;
   inset: 0;
@@ -2537,28 +2556,37 @@ table.lt tbody tr.total-row td {
   display: flex;
   align-items: safe center;
   justify-content: center;
-  padding: 20px 16px;
+  padding: 28px 24px;
   overflow-y: auto;
+  opacity: 1;
   background:
-    radial-gradient(circle at 14% 12%, var(--neu-ambient-1), transparent 44%),
-    radial-gradient(circle at 86% 88%, var(--neu-ambient-2), transparent 46%),
-    radial-gradient(circle at 82% 16%, var(--neu-ambient-3), transparent 42%),
+    radial-gradient(circle at 14% 14%, var(--neu-ambient-1), transparent 44%),
+    radial-gradient(circle at 86% 86%, var(--neu-ambient-2), transparent 46%),
+    radial-gradient(circle at 82% 16%, var(--neu-ambient-3), transparent 40%),
     var(--neu-bg);
   color: var(--neu-ink);
 }
 
+#lock-screen.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name="color-scheme"][content="light"])) #lock-screen {
-    --neu-bg: #141e1a;
+    --neu-bg: #121c18;
     --neu-surface: #17221d;
-    --neu-grad-hi: #1d2b25;
+    --neu-grad-hi: #1e2c26;
     --neu-grad-lo: #121b17;
-    --neu-hi: rgba(54, 79, 68, 0.46);
-    --neu-hi-soft: rgba(54, 79, 68, 0.3);
-    --neu-lo: rgba(3, 8, 6, 0.88);
+    --neu-stage-hi: #111a16;
+    --neu-stage-lo: #17231e;
+    --neu-divider: rgba(120, 156, 140, 0.16);
+    --neu-hi: rgba(54, 79, 68, 0.44);
+    --neu-hi-soft: rgba(54, 79, 68, 0.28);
+    --neu-lo: rgba(2, 7, 5, 0.88);
     --neu-lo-deep: rgba(0, 0, 0, 0.72);
     --neu-rim-hi: rgba(140, 178, 160, 0.14);
-    --neu-rim-lo: rgba(0, 0, 0, 0.55);
+    --neu-rim-lo: rgba(0, 0, 0, 0.54);
     --neu-heading: #f2f6f4;
     --neu-ink: #eaf1ed;
     --neu-muted: #adbcb4;
@@ -2567,33 +2595,45 @@ table.lt tbody tr.total-row td {
     --neu-accent-hi: #e2b859;
     --neu-accent-lo: #b5872a;
     --neu-accent-ink: #0d1d17;
-    --neu-accent-glow: rgba(207, 160, 59, 0.32);
+    --neu-accent-glow: rgba(207, 160, 59, 0.34);
     --neu-gold: #e7c16a;
-    --neu-gold-rim: rgba(215, 172, 74, 0.42);
+    --neu-gold-bright: #e0b653;
+    --neu-gold-rim: rgba(215, 172, 74, 0.44);
     --neu-dot-on: #e0b653;
     --neu-dot-glow: rgba(224, 182, 83, 0.48);
+    --neu-ring-track: rgba(155, 182, 169, 0.18);
+    --neu-metal-hi: #f5e2a8;
+    --neu-metal-lo: #b3882c;
+    --neu-metal-stroke: #856219;
+    --neu-body-hi: #274137;
+    --neu-body-lo: #12211b;
+    --neu-keyhole: #e7c16a;
     --neu-err: #fca5a5;
-    --neu-err-ring: rgba(248, 113, 113, 0.4);
-    --neu-warn: #fcd34d;
+    --neu-err-ring: rgba(248, 113, 113, 0.42);
+    --neu-ok: #34d399;
+    --neu-ok-glow: rgba(52, 211, 153, 0.36);
     --neu-focus: #e7c16a;
-    --neu-pill-bg: #131c18;
-    --neu-ambient-1: rgba(58, 92, 77, 0.22);
-    --neu-ambient-2: rgba(207, 160, 59, 0.11);
+    --neu-pill-bg: #111a16;
+    --neu-ambient-1: rgba(58, 92, 77, 0.24);
+    --neu-ambient-2: rgba(207, 160, 59, 0.12);
     --neu-ambient-3: rgba(16, 185, 129, 0.08);
   }
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) #lock-screen {
-  --neu-bg: #141e1a;
+  --neu-bg: #121c18;
   --neu-surface: #17221d;
-  --neu-grad-hi: #1d2b25;
+  --neu-grad-hi: #1e2c26;
   --neu-grad-lo: #121b17;
-  --neu-hi: rgba(54, 79, 68, 0.46);
-  --neu-hi-soft: rgba(54, 79, 68, 0.3);
-  --neu-lo: rgba(3, 8, 6, 0.88);
+  --neu-stage-hi: #111a16;
+  --neu-stage-lo: #17231e;
+  --neu-divider: rgba(120, 156, 140, 0.16);
+  --neu-hi: rgba(54, 79, 68, 0.44);
+  --neu-hi-soft: rgba(54, 79, 68, 0.28);
+  --neu-lo: rgba(2, 7, 5, 0.88);
   --neu-lo-deep: rgba(0, 0, 0, 0.72);
   --neu-rim-hi: rgba(140, 178, 160, 0.14);
-  --neu-rim-lo: rgba(0, 0, 0, 0.55);
+  --neu-rim-lo: rgba(0, 0, 0, 0.54);
   --neu-heading: #f2f6f4;
   --neu-ink: #eaf1ed;
   --neu-muted: #adbcb4;
@@ -2602,25 +2642,34 @@ table.lt tbody tr.total-row td {
   --neu-accent-hi: #e2b859;
   --neu-accent-lo: #b5872a;
   --neu-accent-ink: #0d1d17;
-  --neu-accent-glow: rgba(207, 160, 59, 0.32);
+  --neu-accent-glow: rgba(207, 160, 59, 0.34);
   --neu-gold: #e7c16a;
-  --neu-gold-rim: rgba(215, 172, 74, 0.42);
+  --neu-gold-bright: #e0b653;
+  --neu-gold-rim: rgba(215, 172, 74, 0.44);
   --neu-dot-on: #e0b653;
   --neu-dot-glow: rgba(224, 182, 83, 0.48);
+  --neu-ring-track: rgba(155, 182, 169, 0.18);
+  --neu-metal-hi: #f5e2a8;
+  --neu-metal-lo: #b3882c;
+  --neu-metal-stroke: #856219;
+  --neu-body-hi: #274137;
+  --neu-body-lo: #12211b;
+  --neu-keyhole: #e7c16a;
   --neu-err: #fca5a5;
-  --neu-err-ring: rgba(248, 113, 113, 0.4);
-  --neu-warn: #fcd34d;
+  --neu-err-ring: rgba(248, 113, 113, 0.42);
+  --neu-ok: #34d399;
+  --neu-ok-glow: rgba(52, 211, 153, 0.36);
   --neu-focus: #e7c16a;
-  --neu-pill-bg: #131c18;
-  --neu-ambient-1: rgba(58, 92, 77, 0.22);
-  --neu-ambient-2: rgba(207, 160, 59, 0.11);
+  --neu-pill-bg: #111a16;
+  --neu-ambient-1: rgba(58, 92, 77, 0.24);
+  --neu-ambient-2: rgba(207, 160, 59, 0.12);
   --neu-ambient-3: rgba(16, 185, 129, 0.08);
 }
 
 #lock-screen .neu-theme-btn {
   position: fixed;
-  top: 18px;
-  right: 18px;
+  top: 20px;
+  right: 22px;
   z-index: 210;
   width: 44px;
   height: 44px;
@@ -2647,43 +2696,68 @@ table.lt tbody tr.total-row td {
     inset -4px -4px 8px var(--neu-hi);
 }
 
+/* Wide Desktop 2-Column Split Card */
 #lock-screen .lock-card {
   position: relative;
   width: 100%;
-  max-width: 408px;
+  max-width: 920px;
+  min-height: 536px;
   margin: auto;
-  padding: 26px 26px 22px;
+  padding: 0;
   border-radius: 30px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(340px, 1.04fr) minmax(360px, 1fr);
   background: linear-gradient(145deg, var(--neu-grad-hi), var(--neu-grad-lo));
   color: var(--neu-ink);
   border: 1px solid var(--neu-rim-hi);
   box-shadow:
-    16px 16px 34px var(--neu-lo),
-    -16px -16px 34px var(--neu-hi),
-    3px 3px 8px var(--neu-lo-deep),
+    20px 20px 44px var(--neu-lo),
+    -18px -18px 40px var(--neu-hi),
+    4px 4px 12px var(--neu-lo-deep),
     inset 1px 1px 0 var(--neu-rim-hi),
     inset -1px -1px 0 var(--neu-rim-lo);
+  text-align: left;
+}
+
+/* Left Panel — Animated 3D Vault Showcase */
+.neu-vault-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 34px 32px 30px;
+  background:
+    radial-gradient(circle at 50% 48%, var(--neu-ambient-2), transparent 62%),
+    linear-gradient(160deg, var(--neu-stage-hi), var(--neu-stage-lo));
+  border-right: 1px solid var(--neu-divider);
+  box-shadow: inset -1px 0 0 var(--neu-rim-hi);
   text-align: center;
 }
 
-html:has(#lock-screen:not([hidden])),
-body:has(#lock-screen:not([hidden])) {
-  overflow: hidden;
+.neu-brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
 }
 
 .neu-logo-ring {
-  width: 82px;
-  height: 82px;
-  margin: 0 auto 12px;
-  padding: 7px;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  padding: 5px;
   border-radius: 50%;
   background: var(--neu-bg);
   border: 1.5px solid var(--neu-gold-rim);
   box-shadow:
-    7px 7px 16px var(--neu-lo),
-    -7px -7px 16px var(--neu-hi),
-    inset 3px 3px 6px var(--neu-lo),
-    inset -3px -3px 6px var(--neu-hi-soft);
+    5px 5px 12px var(--neu-lo),
+    -5px -5px 12px var(--neu-hi),
+    inset 2px 2px 5px var(--neu-lo),
+    inset -2px -2px 5px var(--neu-hi-soft);
   display: grid;
   place-items: center;
 }
@@ -2694,13 +2768,12 @@ body:has(#lock-screen:not([hidden])) {
   border-radius: 50%;
   background: linear-gradient(145deg, #f8f5ee, #e9e4d8);
   box-shadow:
-    3px 3px 7px var(--neu-lo),
-    -2px -2px 6px var(--neu-hi-soft),
+    2px 2px 5px var(--neu-lo),
     inset 1px 1px 2px rgba(255, 255, 255, 0.85);
   display: grid;
   place-items: center;
   overflow: hidden;
-  padding: 9px;
+  padding: 6px;
 }
 
 #lock-screen .lock-card .neu-logo-core img {
@@ -2711,58 +2784,348 @@ body:has(#lock-screen:not([hidden])) {
   mix-blend-mode: multiply;
 }
 
-#lock-screen .lock-card h2 {
+.neu-brand-copy {
+  min-width: 0;
+}
+#lock-screen .lock-card .neu-brand-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.01em;
   line-height: 1.25;
   color: var(--neu-heading);
 }
-
-#lock-screen .lock-card .lock-sub {
-  margin: 4px 0 10px;
-  font-size: 13px;
-  line-height: 1.4;
+.neu-brand-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--neu-muted);
 }
 
+/* Interactive 3D Neumorphic Vault Dial & Padlock Stage */
+.neu-vault-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: auto 0;
+}
+
+.neu-vault-stage {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--neu-grad-hi), var(--neu-grad-lo));
+  border: 1px solid var(--neu-rim-hi);
+  box-shadow:
+    14px 14px 28px var(--neu-lo),
+    -14px -14px 28px var(--neu-hi),
+    inset 2px 2px 4px var(--neu-rim-hi),
+    inset -2px -2px 5px var(--neu-rim-lo);
+  display: grid;
+  place-items: center;
+}
+
+.neu-vault-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.neu-vault-well {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background: var(--neu-bg);
+  box-shadow:
+    inset 8px 8px 16px var(--neu-lo),
+    inset -8px -8px 16px var(--neu-hi);
+  display: grid;
+  place-items: center;
+}
+
+.neu-vault-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.neu-ring-track {
+  fill: none;
+  stroke: var(--neu-ring-track);
+  stroke-width: 5.5;
+}
+
+.neu-ring-prog {
+  fill: none;
+  stroke: var(--neu-gold-bright);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 540.35;
+  stroke-dashoffset: calc(540.35 * (1 - var(--unlock-p, 0)));
+}
+
+#lock-screen[data-vault-state="ready"] .neu-ring-prog,
+#lock-screen[data-vault-state="unlocked"] .neu-ring-prog {
+  stroke: var(--neu-ok);
+}
+
+#lock-screen[data-vault-state="error"] .neu-ring-prog {
+  stroke: var(--neu-err);
+}
+
+.neu-vault-dial {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: rotate(var(--unlock-deg, 0deg));
+}
+
+.neu-vault-dial svg {
+  width: 100%;
+  height: 100%;
+  color: var(--neu-subtle);
+  opacity: 0.72;
+}
+
+.neu-vault-core {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--neu-grad-hi), var(--neu-grad-lo));
+  border: 1px solid var(--neu-rim-hi);
+  box-shadow:
+    8px 8px 16px var(--neu-lo),
+    -8px -8px 16px var(--neu-hi),
+    inset 1px 1px 0 var(--neu-rim-hi);
+  display: grid;
+  place-items: center;
+}
+
+#lock-screen[data-vault-state="ready"] .neu-vault-core {
+  border-color: var(--neu-gold-rim);
+}
+#lock-screen[data-vault-state="unlocked"] .neu-vault-core {
+  border-color: var(--neu-ok);
+  box-shadow:
+    8px 8px 16px var(--neu-lo),
+    -8px -8px 16px var(--neu-hi),
+    0 0 28px var(--neu-ok-glow);
+}
+#lock-screen[data-vault-state="error"] .neu-vault-core {
+  border-color: var(--neu-err);
+  box-shadow:
+    8px 8px 16px var(--neu-lo),
+    -8px -8px 16px var(--neu-hi),
+    0 0 24px var(--neu-err-ring);
+}
+
+.neu-padlock-svg {
+  width: 78px;
+  height: 86px;
+  overflow: visible;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.2));
+}
+
+.neu-shackle-group {
+  transform-box: view-box;
+  transform-origin: 54px 40px;
+  transform: translateY(calc(-1 * var(--unlock-p, 0) * 8px)) rotate(0deg);
+}
+
+#lock-screen[data-vault-state="ready"] .neu-shackle-group {
+  transform: translateY(-9px) rotate(0deg);
+}
+
+#lock-screen[data-vault-state="error"] .neu-shackle-group {
+  transform: translateY(0px) rotate(0deg);
+}
+
+#lock-screen[data-vault-state="unlocked"] .neu-shackle-group {
+  transform: translateY(-14px) rotate(28deg);
+}
+
+.neu-keyhole-group {
+  opacity: 1;
+  transform-box: view-box;
+  transform-origin: 40px 58px;
+}
+#lock-screen[data-vault-state="unlocked"] .neu-keyhole-group {
+  opacity: 0;
+  transform: scale(0.45);
+}
+
+.neu-check-path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 38;
+  stroke-dashoffset: 38;
+  opacity: 0;
+}
+#lock-screen[data-vault-state="unlocked"] .neu-check-path {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+.neu-lock-body-fill {
+  transition: filter 0.2s ease;
+}
+#lock-screen[data-vault-state="unlocked"] .neu-lock-body-fill {
+  filter: brightness(1.15);
+}
+
+/* Vault Status Pill */
+.neu-vault-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: var(--neu-pill-bg);
+  color: var(--neu-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow:
+    inset 3px 3px 6px var(--neu-lo),
+    inset -3px -3px 6px var(--neu-hi-soft);
+}
+.neu-vault-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neu-subtle);
+  flex-shrink: 0;
+}
+#lock-screen[data-vault-state="entering"] .neu-vault-status {
+  color: var(--neu-gold);
+}
+#lock-screen[data-vault-state="entering"] .neu-vault-status-dot {
+  background: var(--neu-gold-bright);
+  box-shadow: 0 0 8px var(--neu-dot-glow);
+}
+#lock-screen[data-vault-state="ready"] .neu-vault-status {
+  color: var(--neu-ok);
+}
+#lock-screen[data-vault-state="ready"] .neu-vault-status-dot {
+  background: var(--neu-ok);
+  box-shadow: 0 0 9px var(--neu-ok-glow);
+}
+#lock-screen[data-vault-state="error"] .neu-vault-status {
+  color: var(--neu-err);
+}
+#lock-screen[data-vault-state="error"] .neu-vault-status-dot {
+  background: var(--neu-err);
+  box-shadow: 0 0 8px var(--neu-err-ring);
+}
+#lock-screen[data-vault-state="unlocked"] .neu-vault-status {
+  color: var(--neu-ok);
+}
+#lock-screen[data-vault-state="unlocked"] .neu-vault-status-dot {
+  background: var(--neu-ok);
+  box-shadow: 0 0 10px var(--neu-ok-glow);
+}
+
+.neu-vault-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
 .neu-sec-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  margin-bottom: 16px;
+  padding: 5px 11px;
   border-radius: 999px;
   background: var(--neu-pill-bg);
   color: var(--neu-subtle);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   box-shadow:
-    inset 2.5px 2.5px 5px var(--neu-lo),
-    inset -2.5px -2.5px 5px var(--neu-hi-soft);
+    inset 2px 2px 4.5px var(--neu-lo),
+    inset -2px -2px 4.5px var(--neu-hi-soft);
 }
 .neu-sec-pill-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--neu-dot-on);
-  box-shadow: 0 0 6px var(--neu-dot-glow);
+  box-shadow: 0 0 5px var(--neu-dot-glow);
+}
+
+/* Right Panel — Clean Website Login Form */
+.neu-form-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 44px 44px 36px;
+  background: linear-gradient(145deg, var(--neu-grad-hi), var(--neu-grad-lo));
+}
+
+.neu-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--neu-pill-bg);
+  color: var(--neu-gold);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 2px 2px 4px var(--neu-lo),
+    inset -2px -2px 4px var(--neu-hi-soft);
+}
+
+#lock-screen .lock-card h2#lock-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--neu-heading);
+}
+
+#lock-screen .lock-card .lock-sub {
+  margin: 6px 0 26px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--neu-muted);
 }
 
 .neu-field {
   text-align: left;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 .neu-lbl {
   display: block;
-  margin: 0 0 6px 6px;
+  margin: 0 0 7px 4px;
   font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--neu-muted);
 }
@@ -2791,7 +3154,7 @@ body:has(#lock-screen:not([hidden])) {
 #lock-screen .neu-select-well select,
 #lock-screen .neu-pin-well input.pin-input {
   width: 100%;
-  min-height: 46px;
+  min-height: 50px;
   border: 0;
   border-radius: 16px;
   background: transparent;
@@ -2805,7 +3168,7 @@ body:has(#lock-screen:not([hidden])) {
 #lock-screen .neu-select-well select {
   appearance: none;
   -webkit-appearance: none;
-  padding: 10px 42px 10px 16px;
+  padding: 12px 44px 12px 18px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -2815,7 +3178,7 @@ body:has(#lock-screen:not([hidden])) {
 }
 .neu-select-chev {
   position: absolute;
-  right: 14px;
+  right: 16px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--neu-muted);
@@ -2825,21 +3188,21 @@ body:has(#lock-screen:not([hidden])) {
 }
 
 #lock-screen .neu-pin-well input.pin-input {
-  min-height: 50px;
-  padding: 10px 54px 10px 54px;
-  text-align: center;
-  font-size: max(1.125rem, 19px);
+  min-height: 54px;
+  padding: 12px 58px 12px 18px;
+  text-align: left;
+  font-size: max(1.1rem, 18px);
   font-weight: 700;
   letter-spacing: 0.28em;
   font-variant-numeric: tabular-nums;
 }
 #lock-screen .neu-pin-well input.pin-input[type="text"] {
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
 }
 #lock-screen .neu-pin-well input.pin-input::placeholder {
   color: var(--neu-subtle);
-  letter-spacing: 0.08em;
-  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  font-size: 14px;
   font-weight: 500;
   opacity: 0.85;
 }
@@ -2852,9 +3215,9 @@ body:has(#lock-screen:not([hidden])) {
 
 #lock-screen .neu-eye-btn {
   position: absolute;
-  right: 6px;
-  width: 38px;
-  height: 38px;
+  right: 7px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 12px;
   border: 1px solid var(--neu-rim-hi);
@@ -2883,14 +3246,21 @@ body:has(#lock-screen:not([hidden])) {
     inset -3px -3px 6px var(--neu-hi);
 }
 
-/* Visual 6-dot tactile PIN indicator */
+/* Inline 6-dot tactile indicator + keyboard hint row */
+.neu-pin-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 11px;
+  padding: 0 4px;
+}
 .neu-pin-dots {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 20px;
-  margin-top: 10px;
+  gap: 9px;
+  min-height: 18px;
 }
 .neu-pin-dot {
   width: 11px;
@@ -2919,68 +3289,25 @@ body:has(#lock-screen:not([hidden])) {
     inset 1.5px 1.5px 3px var(--neu-lo),
     inset -1.5px -1.5px 3px var(--neu-hi-soft);
 }
-
-/* Tactile 3D Neumorphic Numeric Keypad */
-.neu-keypad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
-  max-width: 288px;
-  margin: 12px auto 0;
-}
-
-#lock-screen .neu-key {
-  height: 48px;
-  min-height: 48px;
-  padding: 0;
-  border-radius: 16px;
-  border: 1px solid var(--neu-rim-hi);
-  background: linear-gradient(145deg, var(--neu-grad-hi), var(--neu-grad-lo));
-  color: var(--neu-heading);
-  font-size: 19px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  box-shadow:
-    6px 6px 12px var(--neu-lo),
-    -6px -6px 12px var(--neu-hi),
-    inset 1px 1px 0 var(--neu-rim-hi);
+.neu-kbd-hint {
+  font-size: 12px;
+  color: var(--neu-subtle);
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+  gap: 5px;
 }
-#lock-screen .neu-key.neu-key-util {
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--neu-warn);
-}
-#lock-screen .neu-key.neu-key-back {
+.neu-kbd-hint kbd {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--neu-surface);
   color: var(--neu-muted);
-}
-#lock-screen .neu-key:hover:not(:disabled) {
-  border-color: var(--neu-gold-rim);
-  color: var(--neu-heading);
+  border: 1px solid var(--neu-rim-hi);
   box-shadow:
-    8px 8px 15px var(--neu-lo),
-    -7px -7px 14px var(--neu-hi),
-    inset 1px 1px 0 var(--neu-rim-hi);
-}
-#lock-screen .neu-key:active:not(:disabled),
-#lock-screen .neu-key.is-pressed:not(:disabled) {
-  border-color: var(--neu-rim-lo);
-  box-shadow:
-    inset 4px 4px 9px var(--neu-lo),
-    inset -4px -4px 9px var(--neu-hi);
-}
-#lock-screen .neu-key:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  box-shadow:
-    inset 2px 2px 5px var(--neu-lo),
-    inset -2px -2px 5px var(--neu-hi-soft);
+    2px 2px 4px var(--neu-lo),
+    -1.5px -1.5px 4px var(--neu-hi);
 }
 
 #lock-screen .lock-err {
@@ -2989,14 +3316,14 @@ body:has(#lock-screen:not([hidden])) {
   font-weight: 700;
   min-height: 20px;
   line-height: 1.35;
-  margin: 10px 0 0;
+  margin: 6px 0 8px 2px;
 }
 
 #lock-screen .neu-submit {
   width: 100%;
-  min-height: 50px;
-  margin-top: 8px;
-  padding: 12px 20px;
+  min-height: 52px;
+  margin-top: 2px;
+  padding: 13px 22px;
   border-radius: 17px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: linear-gradient(145deg, var(--neu-accent-hi), var(--neu-accent-lo));
@@ -3007,13 +3334,21 @@ body:has(#lock-screen:not([hidden])) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
   box-shadow:
     8px 8px 18px var(--neu-lo),
     -6px -6px 14px var(--neu-hi-soft),
     0 6px 16px var(--neu-accent-glow),
     inset 1px 1px 0 rgba(255, 255, 255, 0.28);
   cursor: pointer;
+}
+#lock-screen .neu-submit.is-unlocked {
+  background: linear-gradient(145deg, #117449, #0b5133);
+  color: #f4fbf7;
+  box-shadow:
+    8px 8px 18px var(--neu-lo),
+    -6px -6px 14px var(--neu-hi-soft),
+    0 8px 24px var(--neu-ok-glow);
 }
 #lock-screen .neu-submit:hover:not(:disabled) {
   filter: brightness(1.06);
@@ -3040,9 +3375,12 @@ body:has(#lock-screen:not([hidden])) {
 }
 
 #lock-screen .lock-foot {
-  margin-top: 14px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--neu-divider);
+  box-shadow: inset 0 1px 0 var(--neu-rim-hi);
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
 }
 #lock-screen .neu-recover-btn {
   min-height: 36px;
@@ -3073,61 +3411,96 @@ body:has(#lock-screen:not([hidden])) {
   outline-offset: 2px;
 }
 
+/* Smooth GPU-friendly Motion */
 @media (prefers-reduced-motion: no-preference) {
+  #lock-screen {
+    transition: opacity 0.3s ease;
+  }
   #lock-screen .neu-theme-btn,
   #lock-screen .neu-eye-btn,
-  #lock-screen .neu-key,
   #lock-screen .neu-submit,
   #lock-screen .neu-recover-btn {
-    transition: box-shadow 0.14s ease, transform 0.12s ease, color 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+    transition: box-shadow 0.16s ease, transform 0.14s ease, color 0.16s ease, border-color 0.16s ease, filter 0.16s ease, background 0.25s ease;
   }
   #lock-screen .neu-pin-dot {
-    transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   #lock-screen .neu-pin-dot.filled {
-    transform: scale(1.12);
+    transform: scale(1.16);
   }
-  #lock-screen .neu-key:hover:not(:disabled) {
-    transform: translateY(-1px);
+  #lock-screen .neu-ring-prog {
+    transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
   }
-  #lock-screen .neu-key:active:not(:disabled),
-  #lock-screen .neu-key.is-pressed:not(:disabled) {
-    transform: scale(0.95);
+  #lock-screen .neu-vault-dial {
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #lock-screen .neu-vault-core {
+    transition: box-shadow 0.28s ease, border-color 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #lock-screen .neu-shackle-group {
+    transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #lock-screen .neu-keyhole-group {
+    transition: opacity 0.2s ease, transform 0.24s ease;
+  }
+  #lock-screen .neu-check-path {
+    transition: stroke-dashoffset 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.18s, opacity 0.16s ease 0.15s;
+  }
+  #lock-screen .neu-vault-status,
+  #lock-screen .neu-vault-status-dot {
+    transition: color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
   }
   #lock-screen .neu-submit:hover:not(:disabled) {
     transform: translateY(-1px);
   }
   #lock-screen .neu-submit:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
   #lock-screen .neu-theme-btn:active:not(:disabled),
   #lock-screen .neu-eye-btn:active:not(:disabled),
   #lock-screen .neu-recover-btn:active:not(:disabled) {
     transform: scale(0.95);
   }
+  @keyframes neuVaultPulse {
+    0% { transform: scale(0.94); opacity: 0.72; border-color: var(--neu-ok); }
+    100% { transform: scale(1.16); opacity: 0; border-color: var(--neu-ok); }
+  }
+  #lock-screen[data-vault-state="unlocked"] .neu-vault-halo {
+    animation: neuVaultPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
   @keyframes neuShake {
     0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-6px); }
-    40% { transform: translateX(5px); }
-    60% { transform: translateX(-4px); }
-    80% { transform: translateX(3px); }
+    18% { transform: translateX(-7px); }
+    36% { transform: translateX(6px); }
+    54% { transform: translateX(-5px); }
+    72% { transform: translateX(4px); }
   }
-  .neu-pin-well.is-shake {
-    animation: neuShake 0.34s ease;
+  .neu-pin-well.is-shake,
+  #lock-screen[data-vault-state="error"] .neu-vault-core.is-shake {
+    animation: neuShake 0.38s ease;
+  }
+  @keyframes neuReadyBob {
+    0%, 100% { transform: translateY(-9px) rotate(0deg); }
+    50% { transform: translateY(-12px) rotate(0deg); }
+  }
+  #lock-screen[data-vault-state="ready"] .neu-shackle-group {
+    animation: neuReadyBob 1.9s ease-in-out infinite;
   }
 }
 
 @media (forced-colors: active) {
   #lock-screen .lock-card,
+  #lock-screen .neu-vault-stage,
+  #lock-screen .neu-vault-core,
   #lock-screen .neu-select-well,
   #lock-screen .neu-pin-well,
-  #lock-screen .neu-key,
   #lock-screen .neu-submit,
   #lock-screen .neu-recover-btn,
   #lock-screen .neu-theme-btn,
   #lock-screen .neu-eye-btn,
   #lock-screen .neu-logo-ring,
-  #lock-screen .neu-sec-pill {
+  #lock-screen .neu-sec-pill,
+  #lock-screen .neu-vault-status {
     border: 1px solid ButtonText;
     box-shadow: none;
   }
@@ -3139,64 +3512,54 @@ body:has(#lock-screen:not([hidden])) {
   }
 }
 
-@media screen and (max-width: 440px) {
+@media screen and (max-width: 820px) {
   #lock-screen {
-    padding: 14px 12px;
+    padding: 18px 14px;
   }
   #lock-screen .lock-card {
-    padding: 22px 18px 18px;
-    border-radius: 24px;
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    min-height: 0;
   }
-  .neu-keypad {
-    gap: 10px;
+  .neu-vault-pane {
+    padding: 24px 22px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--neu-divider);
+    box-shadow: inset 0 -1px 0 var(--neu-rim-hi);
   }
+  .neu-vault-stage {
+    width: 176px;
+    height: 176px;
+  }
+  .neu-vault-well {
+    width: 146px;
+    height: 146px;
+  }
+  .neu-vault-core {
+    width: 98px;
+    height: 98px;
+  }
+  .neu-padlock-svg {
+    width: 60px;
+    height: 68px;
+  }
+  .neu-form-pane {
+    padding: 26px 24px 24px;
+  }
+  #lock-screen .lock-card h2#lock-title {
+    font-size: 24px;
+  }
+  #lock-screen .lock-foot {
+    justify-content: center;
+  }
+}
+
+@media screen and (max-width: 440px) {
   #lock-screen .neu-theme-btn {
     top: 10px;
     right: 10px;
     width: 40px;
     height: 40px;
-  }
-}
-
-@media screen and (max-height: 760px) {
-  #lock-screen .lock-card {
-    padding: 18px 24px 16px;
-  }
-  .neu-logo-ring {
-    width: 68px;
-    height: 68px;
-    padding: 5px;
-    margin-bottom: 8px;
-  }
-  .neu-logo-core {
-    padding: 6px;
-  }
-  #lock-screen .lock-card .lock-sub {
-    margin: 2px 0 6px;
-  }
-  .neu-sec-pill {
-    margin-bottom: 10px;
-  }
-  .neu-field {
-    margin-bottom: 8px;
-  }
-  .neu-keypad {
-    gap: 8px;
-    margin-top: 8px;
-  }
-  #lock-screen .neu-key {
-    height: 44px;
-    min-height: 44px;
-  }
-  #lock-screen .lock-err {
-    margin-top: 6px;
-  }
-  #lock-screen .neu-submit {
-    min-height: 46px;
-    margin-top: 6px;
-  }
-  #lock-screen .lock-foot {
-    margin-top: 10px;
   }
 }
 
@@ -3213,85 +3576,141 @@ body:has(#lock-screen:not([hidden])) {
 </style>
 </head>
 <body>
-<!-- Security Lock Screen Overlay (3D Neumorphic Soft UI) -->
-<div id="lock-screen" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title" aria-describedby="lock-sub">
+<!-- Security Lock Screen Overlay (Desktop 3D Neumorphic Split Layout + Animated Vault Lock) -->
+<div id="lock-screen" hidden role="dialog" aria-modal="true" aria-labelledby="lock-title" aria-describedby="lock-sub" data-vault-state="locked">
   <button type="button" class="neu-theme-btn" id="lock-theme-btn" aria-label="Switch color theme" title="Switch color theme"></button>
   <div class="lock-card">
-    <div class="neu-logo-ring" aria-hidden="true">
-      <div class="neu-logo-core">
-        <img id="lock-logo" alt="Sri Balaji Assaying &amp; Hallmark">
-      </div>
-    </div>
-    <h2 id="lock-title">Sri Balaji Assaying &amp; Hallmark</h2>
-    <p class="lock-sub" id="lock-sub">Select your account and enter your PIN</p>
-    <div class="neu-sec-pill" aria-hidden="true">
-      <span class="neu-sec-pill-dot"></span>
-      <span>PBKDF2 · 600k Protected</span>
-    </div>
-    <form id="lock-form" autocomplete="off">
-      <div class="neu-field">
-        <label class="neu-lbl" for="lock-user">User Account</label>
-        <div class="neu-select-well">
-          <select id="lock-user" aria-label="User Account"></select>
-          <span class="neu-select-chev" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </span>
+    <!-- Left Showcase Panel: Brand Identity & Interactive Vault Unlock Animation -->
+    <div class="neu-vault-pane">
+      <div class="neu-brand-bar">
+        <div class="neu-logo-ring" aria-hidden="true">
+          <div class="neu-logo-core">
+            <img id="lock-logo" alt="Sri Balaji Assaying &amp; Hallmark">
+          </div>
+        </div>
+        <div class="neu-brand-copy">
+          <p class="neu-brand-title">Sri Balaji Assaying &amp; Hallmark</p>
+          <p class="neu-brand-sub">Assaying, XRF &amp; Hallmarking Suite</p>
         </div>
       </div>
-      <div class="neu-field">
-        <label class="neu-lbl" for="lock-pin">PIN</label>
-        <div class="neu-pin-well" id="lock-pin-well">
-          <input id="lock-pin" class="pin-input" type="password" inputmode="numeric" placeholder="Enter PIN" maxlength="32" autocomplete="current-password" aria-describedby="lock-pin-hint lock-err" aria-invalid="false">
-          <button type="button" class="neu-eye-btn" id="lock-pin-toggle" aria-pressed="false" aria-controls="lock-pin" aria-label="Show PIN" title="Show PIN">
-            <svg id="lock-pin-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
-              <circle cx="12" cy="12" r="3"/>
+
+      <div class="neu-vault-center" aria-hidden="true">
+        <div class="neu-vault-stage">
+          <div class="neu-vault-halo"></div>
+          <div class="neu-vault-well">
+            <svg class="neu-vault-ring-svg" viewBox="0 0 196 196" aria-hidden="true">
+              <circle class="neu-ring-track" cx="98" cy="98" r="86"/>
+              <circle class="neu-ring-prog" cx="98" cy="98" r="86"/>
             </svg>
-            <span class="sr-only">Warning: this displays your PIN on the screen.</span>
-          </button>
+            <div class="neu-vault-dial">
+              <svg viewBox="0 0 168 168" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="84" cy="84" r="76" stroke-width="1.2" stroke-dasharray="2 10"/>
+                <line x1="84" y1="3" x2="84" y2="12" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="165" y1="84" x2="156" y2="84" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="84" y1="165" x2="84" y2="156" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="3" y1="84" x2="12" y2="84" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="neu-vault-core" id="lock-vault-core">
+              <svg class="neu-padlock-svg" viewBox="0 0 80 88" aria-hidden="true">
+                <defs>
+                  <linearGradient id="neu-shackle-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:var(--neu-metal-hi)"/>
+                    <stop offset="55%" style="stop-color:var(--neu-metal-lo)"/>
+                    <stop offset="100%" style="stop-color:var(--neu-metal-hi)"/>
+                  </linearGradient>
+                  <linearGradient id="neu-body-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:var(--neu-body-hi)"/>
+                    <stop offset="100%" style="stop-color:var(--neu-body-lo)"/>
+                  </linearGradient>
+                </defs>
+                <!-- Animated Shackle -->
+                <g class="neu-shackle-group" id="neu-shackle">
+                  <path d="M24 41V27c0-9.94 7.16-18 16-18s16 8.06 16 18v14" fill="none" stroke="url(#neu-shackle-grad)" stroke-width="7.5" stroke-linecap="round"/>
+                  <path d="M24 41V27c0-9.94 7.16-18 16-18s16 8.06 16 18v14" fill="none" stroke="var(--neu-metal-stroke)" stroke-width="0.9" stroke-linecap="round" opacity="0.5"/>
+                </g>
+                <!-- Sculpted Padlock Body -->
+                <g class="neu-lock-body-fill">
+                  <rect x="14" y="38" width="52" height="40" rx="11" fill="url(#neu-body-grad)" stroke="var(--neu-gold-rim)" stroke-width="1.6"/>
+                  <rect x="18" y="42" width="44" height="32" rx="8" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+                  <!-- Keyhole (fades out on unlock) -->
+                  <g class="neu-keyhole-group">
+                    <circle cx="40" cy="54.5" r="5" fill="var(--neu-keyhole)"/>
+                    <path d="M37.4 56.5 36.2 66.5h7.6l-1.2-10Z" fill="var(--neu-keyhole)"/>
+                  </g>
+                  <!-- Checkmark (draws in on unlock) -->
+                  <path class="neu-check-path" d="M29.5 58.5l7.2 7.2 14.5-15"/>
+                </g>
+              </svg>
+            </div>
+          </div>
         </div>
-        <span id="lock-pin-hint" class="sr-only">Type with your keyboard or tap the numeric keypad below. Press Enter to unlock.</span>
-        <div class="neu-pin-dots" id="lock-pin-dots" aria-hidden="true">
-          <span class="neu-pin-dot"></span>
-          <span class="neu-pin-dot"></span>
-          <span class="neu-pin-dot"></span>
-          <span class="neu-pin-dot"></span>
-          <span class="neu-pin-dot"></span>
-          <span class="neu-pin-dot"></span>
-          <span class="neu-pin-extra" id="lock-pin-extra" hidden></span>
+        <div class="neu-vault-status" id="lock-vault-status">
+          <span class="neu-vault-status-dot"></span>
+          <span id="lock-vault-status-text">Vault Locked</span>
         </div>
       </div>
-      <div class="neu-keypad" id="lock-keypad" role="group" aria-label="PIN numeric keypad">
-        <button type="button" class="neu-key" data-neu-key="1">1</button>
-        <button type="button" class="neu-key" data-neu-key="2">2</button>
-        <button type="button" class="neu-key" data-neu-key="3">3</button>
-        <button type="button" class="neu-key" data-neu-key="4">4</button>
-        <button type="button" class="neu-key" data-neu-key="5">5</button>
-        <button type="button" class="neu-key" data-neu-key="6">6</button>
-        <button type="button" class="neu-key" data-neu-key="7">7</button>
-        <button type="button" class="neu-key" data-neu-key="8">8</button>
-        <button type="button" class="neu-key" data-neu-key="9">9</button>
-        <button type="button" class="neu-key neu-key-util" data-neu-key="clear" aria-label="Clear PIN" title="Clear PIN">C</button>
-        <button type="button" class="neu-key" data-neu-key="0">0</button>
-        <button type="button" class="neu-key neu-key-back" data-neu-key="back" aria-label="Backspace" title="Backspace">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/>
-            <path d="m18 9-6 6"/>
-            <path d="m12 9 6 6"/>
+
+      <div class="neu-vault-badges" aria-hidden="true">
+        <span class="neu-sec-pill"><span class="neu-sec-pill-dot"></span><span>PBKDF2 · 600k</span></span>
+        <span class="neu-sec-pill"><span>AES-256 Backup</span></span>
+        <span class="neu-sec-pill"><span>Auto-Lockout</span></span>
+      </div>
+    </div>
+
+    <!-- Right Form Panel: Clean Desktop Keyboard-First Sign In -->
+    <div class="neu-form-pane">
+      <span class="neu-eyebrow" aria-hidden="true">Authorized Access</span>
+      <h2 id="lock-title">Unlock Workspace</h2>
+      <p class="lock-sub" id="lock-sub">Select your account and enter your PIN to unlock.</p>
+      <form id="lock-form" autocomplete="off">
+        <div class="neu-field">
+          <label class="neu-lbl" for="lock-user">User Account</label>
+          <div class="neu-select-well">
+            <select id="lock-user" aria-label="User Account"></select>
+            <span class="neu-select-chev" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="neu-field">
+          <label class="neu-lbl" for="lock-pin">Password / PIN</label>
+          <div class="neu-pin-well" id="lock-pin-well">
+            <input id="lock-pin" class="pin-input" type="password" inputmode="numeric" placeholder="Enter your PIN" maxlength="32" autocomplete="current-password" aria-describedby="lock-pin-hint lock-err" aria-invalid="false">
+            <button type="button" class="neu-eye-btn" id="lock-pin-toggle" aria-pressed="false" aria-controls="lock-pin" aria-label="Show PIN" title="Show PIN">
+              <svg id="lock-pin-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span class="sr-only">Warning: this displays your PIN on the screen.</span>
+            </button>
+          </div>
+          <span id="lock-pin-hint" class="sr-only">Type your PIN using your keyboard and press Enter to unlock.</span>
+          <div class="neu-pin-meta" aria-hidden="true">
+            <div class="neu-pin-dots" id="lock-pin-dots">
+              <span class="neu-pin-dot"></span>
+              <span class="neu-pin-dot"></span>
+              <span class="neu-pin-dot"></span>
+              <span class="neu-pin-dot"></span>
+              <span class="neu-pin-dot"></span>
+              <span class="neu-pin-dot"></span>
+              <span class="neu-pin-extra" id="lock-pin-extra" hidden></span>
+            </div>
+            <span class="neu-kbd-hint">Press <kbd>Enter</kbd> to unlock</span>
+          </div>
+        </div>
+        <p class="lock-err" id="lock-err" role="alert" aria-live="polite" aria-atomic="true"></p>
+        <button type="submit" class="neu-submit" id="lock-submit">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
           </svg>
+          <span id="lock-submit-lbl">Unlock Software</span>
         </button>
+      </form>
+      <div class="lock-foot">
+        <button type="button" class="neu-recover-btn" id="lock-recover-btn">Forgot Admin PIN? Use Recovery Key</button>
       </div>
-      <p class="lock-err" id="lock-err" role="alert" aria-live="polite" aria-atomic="true"></p>
-      <button type="submit" class="neu-submit" id="lock-submit">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="11" width="18" height="11" rx="2"/>
-          <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
-        </svg>
-        <span>Unlock Software</span>
-      </button>
-    </form>
-    <div class="lock-foot">
-      <button type="button" class="neu-recover-btn" id="lock-recover-btn">Forgot Admin PIN? Use Recovery Key</button>
     </div>
   </div>
 </div>
@@ -5691,10 +6110,39 @@ const SBAH_XLSX = (() => {
     } catch (e) { return null; }
   }
 
+  let lockUnlocking = false;
+  function prefersReducedMotion() {
+    try { return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
+
+  function setVaultState(state, text) {
+    const scr = $('lock-screen');
+    const txt = $('lock-vault-status-text');
+    const core = $('lock-vault-core');
+    if (scr) scr.dataset.vaultState = state;
+    if (txt && text !== undefined) txt.textContent = text;
+    if (core && state === 'error') {
+      core.classList.remove('is-shake');
+      void core.offsetWidth;
+      core.classList.add('is-shake');
+    } else if (core && state !== 'error') {
+      core.classList.remove('is-shake');
+    }
+  }
+
+  function setSubmitLabel(text, unlockedStyle = false) {
+    const lbl = $('lock-submit-lbl');
+    const btn = $('lock-submit');
+    if (lbl) lbl.textContent = text;
+    if (btn) btn.classList.toggle('is-unlocked', unlockedStyle);
+  }
+
   function syncLockPinDots() {
     const inp = $('lock-pin');
     const dotsWrap = $('lock-pin-dots');
     const extra = $('lock-pin-extra');
+    const scr = $('lock-screen');
     if (!inp || !dotsWrap) return;
     const len = inp.value.length;
     const dots = dotsWrap.querySelectorAll('.neu-pin-dot');
@@ -5707,6 +6155,15 @@ const SBAH_XLSX = (() => {
         extra.hidden = true;
         extra.textContent = '';
       }
+    }
+    if (!lockUnlocking && scr) {
+      const target = 6;
+      const pct = Math.min(len / target, 1);
+      scr.style.setProperty('--unlock-p', pct.toFixed(3));
+      scr.style.setProperty('--unlock-deg', `${Math.min(len, 12) * 30}deg`);
+      if (len === 0) setVaultState('locked', 'Vault Locked');
+      else if (len < target) setVaultState('entering', `Opening Dial · ${len}/${target}`);
+      else setVaultState('ready', 'Ready to Unlock');
     }
   }
 
@@ -5765,8 +6222,33 @@ const SBAH_XLSX = (() => {
   function setLockControlsDisabled(disabled) {
     const sub = $('lock-submit');
     if (sub) sub.disabled = disabled;
-    const kp = $('lock-keypad');
-    if (kp) kp.querySelectorAll('button').forEach(b => { b.disabled = disabled; });
+    const inp = $('lock-pin');
+    if (inp) inp.readOnly = disabled;
+  }
+
+  function resetLockVisuals() {
+    lockUnlocking = false;
+    const scr = $('lock-screen');
+    if (scr) {
+      scr.classList.remove('is-leaving');
+      scr.style.setProperty('--unlock-p', '0');
+      scr.style.setProperty('--unlock-deg', '0deg');
+    }
+    setVaultState('locked', 'Vault Locked');
+    setSubmitLabel('Unlock Software', false);
+    setLockControlsDisabled(false);
+    setLockPinVisible(false);
+    const inp = $('lock-pin');
+    if (inp) {
+      inp.value = '';
+      inp.setAttribute('aria-invalid', 'false');
+    }
+    const extra = $('lock-pin-extra');
+    if (extra) { extra.hidden = true; extra.textContent = ''; }
+    const dotsWrap = $('lock-pin-dots');
+    if (dotsWrap) dotsWrap.querySelectorAll('.neu-pin-dot').forEach(d => d.classList.remove('filled'));
+    const well = $('lock-pin-well');
+    if (well) well.classList.remove('is-error', 'is-shake');
   }
 
   if ($('lock-pin-toggle')) {
@@ -5779,35 +6261,17 @@ const SBAH_XLSX = (() => {
 
   if ($('lock-pin')) {
     $('lock-pin').addEventListener('input', () => {
-      syncLockPinDots();
+      if (lockUnlocking) return;
       clearLockErr();
+      syncLockPinDots();
     });
   }
 
   if ($('lock-user')) {
     $('lock-user').addEventListener('change', () => {
+      if (lockUnlocking) return;
       clearLockErr();
-    });
-  }
-
-  if ($('lock-keypad')) {
-    $('lock-keypad').addEventListener('click', e => {
-      const btn = e.target.closest('button[data-neu-key]');
-      if (!btn || btn.disabled) return;
-      if (Date.now() < (SEC.lockUntil || 0)) { updateLockCountdown(); return; }
-      const inp = $('lock-pin');
-      if (!inp) return;
-      const key = btn.dataset.neuKey;
-      const maxLen = Number(inp.getAttribute('maxlength')) || 32;
-      if (key === 'clear') {
-        inp.value = '';
-      } else if (key === 'back') {
-        inp.value = inp.value.slice(0, -1);
-      } else if (/^\d$/.test(key) && inp.value.length < maxLen) {
-        inp.value += key;
-      }
       syncLockPinDots();
-      clearLockErr();
     });
   }
 
@@ -5820,17 +6284,13 @@ const SBAH_XLSX = (() => {
     unlocked = false;
     clearSavedSession();
     populateLockUsers();
-    $('lock-pin').value = '';
-    setLockPinVisible(false);
-    syncLockPinDots();
+    resetLockVisuals();
     $('lock-err').textContent = '';
-    $('lock-pin').setAttribute('aria-invalid', 'false');
-    if ($('lock-pin-well')) $('lock-pin-well').classList.remove('is-error', 'is-shake');
     $('lock-sub').textContent = reason === 'idle'
-      ? 'Auto-locked due to inactivity. Select your user & enter PIN.'
-      : 'Select your account and enter your PIN';
+      ? 'Auto-locked due to inactivity. Select your account and enter your PIN.'
+      : 'Select your account and enter your PIN to unlock.';
     $('lock-screen').hidden = false;
-    setTimeout(() => $('lock-pin').focus(), 50);
+    setTimeout(() => $('lock-pin').focus(), 60);
     updateLockCountdown();
   }
 
@@ -5841,14 +6301,16 @@ const SBAH_XLSX = (() => {
       const rem = Math.ceil(((SEC.lockUntil || 0) - Date.now()) / 1000);
       if (rem > 0) {
         setLockErr(`Too many wrong attempts. Try again in ${rem}s.`, false);
+        setVaultState('error', `Locked · ${rem}s`);
         setLockControlsDisabled(true);
       } else {
         if ($('lock-err').textContent.startsWith('Too many wrong')) {
           $('lock-err').textContent = '';
           $('lock-pin').setAttribute('aria-invalid', 'false');
           if ($('lock-pin-well')) $('lock-pin-well').classList.remove('is-error', 'is-shake');
+          if (!lockUnlocking) syncLockPinDots();
         }
-        setLockControlsDisabled(false);
+        if (!lockUnlocking) setLockControlsDisabled(false);
         clearInterval(lockInterval);
       }
     };
@@ -5858,14 +6320,19 @@ const SBAH_XLSX = (() => {
 
   $('lock-form').addEventListener('submit', async e => {
     e.preventDefault();
+    if (lockUnlocking) return;
     if (Date.now() < (SEC.lockUntil || 0)) { updateLockCountdown(); return; }
     const selId = $('lock-user').value || 'admin';
     const pin = $('lock-pin').value;
     if (!pin) {
       setLockErr('Enter your PIN.');
+      setVaultState('error', 'Enter PIN to Unlock');
       $('lock-pin').focus();
       return;
     }
+
+    setSubmitLabel('Verifying…', false);
+    if ($('lock-submit')) $('lock-submit').disabled = true;
 
     let matched = null;
     if (selId === 'admin') {
@@ -5880,8 +6347,19 @@ const SBAH_XLSX = (() => {
     }
 
     if (!matched) {
+      setSubmitLabel('Unlock Software', false);
+      if ($('lock-submit')) $('lock-submit').disabled = false;
       SEC.failedCount = (SEC.failedCount || 0) + 1;
       const attemptLabel = selId === 'admin' ? up(SEC.adminName || 'ADMIN') : ((SEC.staffUsers.find(u => u.id === selId) || {}).name || selId);
+      $('lock-pin').value = '';
+      if ($('lock-screen')) {
+        $('lock-screen').style.setProperty('--unlock-p', '0');
+        $('lock-screen').style.setProperty('--unlock-deg', '0deg');
+      }
+      const extra = $('lock-pin-extra');
+      if (extra) { extra.hidden = true; extra.textContent = ''; }
+      const dotsWrap = $('lock-pin-dots');
+      if (dotsWrap) dotsWrap.querySelectorAll('.neu-pin-dot').forEach(d => d.classList.remove('filled'));
       if (SEC.failedCount >= 5) {
         const strikes = (SEC.lockStrikes || 0) + 1;
         const waitSec = [30, 60, 120, 300][Math.min(strikes - 1, 3)];
@@ -5895,13 +6373,13 @@ const SBAH_XLSX = (() => {
         saveSec();
         addLog('sec_fail', '-', attemptLabel, `Wrong PIN attempt (${SEC.failedCount}/5)`);
         setLockErr(`Incorrect PIN for ${attemptLabel} (${SEC.failedCount}/5 attempts).`);
+        setVaultState('error', 'Access Denied');
       }
-      $('lock-pin').value = '';
-      syncLockPinDots();
       $('lock-pin').focus();
       return;
     }
 
+    lockUnlocking = true;
     SEC.failedCount = 0;
     SEC.lockStrikes = 0;
     SEC.lockUntil = 0;
@@ -5921,15 +6399,28 @@ const SBAH_XLSX = (() => {
     lastLockUserId = matched.id;
     saveSec();
 
+    // Play the tactile Vault Unlock animation before fading into the workspace
+    clearLockErr();
+    const scr = $('lock-screen');
+    if (scr) {
+      scr.style.setProperty('--unlock-p', '1');
+      scr.style.setProperty('--unlock-deg', '360deg');
+    }
+    setVaultState('unlocked', 'Vault Unlocked!');
+    setSubmitLabel('Unlocked', true);
+    setLockPinVisible(false);
+
+    const reduced = prefersReducedMotion();
+    await new Promise(r => setTimeout(r, reduced ? 120 : 880));
+    if (scr) scr.classList.add('is-leaving');
+    await new Promise(r => setTimeout(r, reduced ? 40 : 280));
+
     sessionRole = matched.role;
     sessionUser = matched.name;
     unlocked = true;
     persistSession(matched.id, matched.role, matched.name);
-    $('lock-screen').hidden = true;
-    $('lock-pin').value = '';
-    setLockPinVisible(false);
-    syncLockPinDots();
-    clearLockErr();
+    if (scr) scr.hidden = true;
+    resetLockVisuals();
     addLog('sec', '-', matched.name, `Unlocked as ${matched.name} (${matched.role})`);
     // Auto-fill Tested By immediately when on a new XRF entry!
     if (!edit) {
@@ -5982,9 +6473,7 @@ const SBAH_XLSX = (() => {
     unlocked = true;
     persistSession('admin', 'Admin', sessionUser);
     $('lock-screen').hidden = true;
-    $('lock-pin').value = '';
-    setLockPinVisible(false);
-    syncLockPinDots();
+    resetLockVisuals();
     clearLockErr();
     if (!edit) $('by').value = currentUserName();
     addLog('sec', '-', sessionUser, 'Admin PIN reset using Recovery Key');
